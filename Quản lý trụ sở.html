@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quản lý trụ sở</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: bảng điều hành của Ban quản lý trụ sở, gọn, đặc, chính xác
+   IDEA bản vẽ mặt cắt công trình treo ở phòng trực kỹ thuật, mỗi tầng là một ô có trạng thái
+   PICTURE mặt cắt nhà 11 tầng (2 hầm) và nhà 5 tầng (1 hầm); tầng có việc cần xử lý tô đỏ gạch hoặc vàng
+   COLOUR nền đá #e7e4df, mực đen, panel trắng, đỏ gạch #c8371e chỉ cho việc khẩn, vàng đất cho quá hạn
+   TYPE Be Vietnam Pro (chữ Việt chuẩn) cho cả tiêu đề và nội dung
+   LAYOUT laptop: mặt cắt 3/5 bên trái, số liệu và việc cần làm 2/5 bên phải; điện thoại: tiêu đề, mặt cắt, danh sách */
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#ffffff,#211e1b);--ink:light-dark(#141414,#efebe6);--mute:light-dark(#5b5853,#a9a39c);--rule:light-dark(#d2cdc5,#3a3531);--soft:light-dark(#f3f0eb,#2a2622);--deep:light-dark(#dcd7cf,#332e29);--brick:light-dark(#c8371e,#ef6a4f);--brickt:light-dark(#f7ddd6,#4a2219);--amber:light-dark(#9a6a10,#e0a64a);--ambert:light-dark(#f5e7c6,#3f3218);--ok:light-dark(#2f6b4f,#74c49a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+header{padding:20px max(4vw,16px) 0}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.05;letter-spacing:-.02em;margin:0 0 4px;font-weight:700}
+.sub{color:var(--mute);margin:0 0 14px;font-size:14px}
+nav{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--rule);scrollbar-width:none}
+nav button{flex:none;border:0;background:none;color:var(--mute);font:inherit;font-weight:600;padding:12px 12px 10px;min-height:44px;border-bottom:3px solid transparent;cursor:pointer}
+nav button[aria-current=page]{color:var(--ink);border-color:var(--ink)}
+nav .n{display:inline-block;min-width:20px;padding:0 6px;margin-left:4px;border-radius:10px;background:var(--brick);color:#fff;font-size:12px;line-height:20px;text-align:center}
+main{padding:20px max(4vw,16px) 48px}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
+.g11{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.gside{grid-template-columns:minmax(0,1fr) minmax(280px,340px)}
+@media(max-width:900px){.g2,.g11,.gside{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:16px}
+h2{font-size:20px;line-height:1.2;margin:0 0 12px;letter-spacing:-.01em}
+h3{font-size:15px;margin:16px 0 8px}
+.fig{position:relative;height:clamp(440px,64vh,600px)}
+.figp{align-self:start}
+a{color:var(--ink)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font-family:"Be Vietnam Pro",system-ui,sans-serif}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute);margin-top:8px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px;border:1px solid var(--rule)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:10px;overflow:hidden}
+.kpi{background:var(--panel);padding:12px 14px}
+.kpi b{display:block;font-size:clamp(24px,3vw,30px);line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpi span{font-size:13px;color:var(--mute)}
+.kpi.hot b{color:var(--brick)}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--rule)}
+.list li:first-child{border-top:0}
+.list .t{flex:1}
+.list small,.muted{color:var(--mute);font-size:13px}
+.chip{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;border:1px solid var(--rule);background:var(--soft)}
+.c-k{background:var(--brick);color:#fff;border-color:var(--brick)}
+.c-c{background:var(--brickt);color:var(--brick);border-color:var(--brickt)}
+.c-w{background:var(--ambert);color:var(--amber);border-color:var(--ambert)}
+.c-ok{color:var(--ok)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-weight:600;color:var(--mute);font-size:13px;border-bottom:1px solid var(--ink);padding:6px 8px;white-space:nowrap}
+td{border-bottom:1px solid var(--rule);padding:8px;vertical-align:top}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+form{display:grid;gap:10px}
+.row{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+label{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--mute)}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:9px 10px;min-height:44px;width:100%}
+textarea{min-height:72px;resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--brick);outline-offset:2px}
+.btn{font:inherit;font-weight:600;min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--rule)}
+.btn.sm{min-height:36px;padding:4px 10px;font-size:13px}
+.btn:hover{filter:brightness(1.1)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.bar>*{flex:0 1 auto}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px}
+.chips button{flex:none;font:inherit;font-size:13px;font-weight:600;min-height:38px;padding:4px 12px;border-radius:999px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.plan{display:flex;flex-wrap:wrap;gap:6px;padding:10px;background:var(--deep);border-radius:10px}
+.room{flex-grow:1;min-height:92px;border-radius:6px;padding:8px 10px;border:1px solid var(--rule);background:var(--panel);text-align:left;font:inherit;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;justify-content:space-between}
+.room b{font-size:13px}
+.room span{font-size:12px;color:var(--mute)}
+.room[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:1px}
+.room.alert{border:2px solid var(--brick)}
+.t-kt,.t-dx{background:repeating-linear-gradient(135deg,var(--soft) 0 6px,var(--panel) 6px 12px)}
+.t-mc{background:var(--ink);color:var(--bg)}
+.t-mc span{color:var(--bg);opacity:.75}
+.t-hop,.t-ht{background:var(--soft)}
+.t-vs,.t-sanh,.t-hl{background:var(--deep)}
+.side{position:sticky;top:12px;align-self:start}
+dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 12px;margin:0;font-size:14px}
+dt{color:var(--mute)}
+dd{margin:0}
+.day{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:4px 14px;padding:10px 0;border-top:1px solid var(--rule)}
+.day .tm{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.2}
+.day .tm small{display:block;font-size:12px;font-weight:500;color:var(--mute)}
+.dh{font-weight:700;margin:16px 0 0}
+.warn{border-left:3px solid var(--amber);padding:6px 10px;background:var(--ambert);border-radius:4px;font-size:14px}
+.err{border-left:3px solid var(--brick);padding:6px 10px;background:var(--brickt);border-radius:4px;font-size:14px}
+.toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:10px;display:flex;gap:12px;align-items:center;max-width:calc(100% - 32px);z-index:9}
+.toast[hidden]{display:none}
+.acct{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:0 0 12px;padding:10px 12px;background:var(--panel);border:1px solid var(--rule);border-radius:10px}
+.acct label{display:block;color:var(--ink);font-size:14px}
+.acct select{width:auto;min-width:min(100%,300px);flex:0 1 auto}
+.acct .muted{flex:1 1 240px}
+[hidden]{display:none!important}
+.toast button{background:none;border:1px solid var(--bg);color:var(--bg);border-radius:6px;font:inherit;font-weight:600;padding:4px 10px;min-height:36px;cursor:pointer}
+.chart{position:relative;height:300px}
+.chart>svg{position:absolute;inset:0;width:100%;height:100%}
+footer{padding:0 max(4vw,16px) 32px;color:var(--mute);font-size:13px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+@media(max-width:600px){.fig{height:440px}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0}.stack td::before{content:attr(data-l);color:var(--mute);font-size:12px}.stack td.r{text-align:right}.day{grid-template-columns:5em minmax(0,1fr)}.day .tm{font-size:17px}}
+@media(prefers-reduced-motion:no-preference){.floor rect{transition:fill .2s}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;const h=c.closest('table').tHead;c.dataset.l=h?.rows[0]?.cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+<h1>Quản lý trụ sở</h1>
+<p class="sub">Bản chạy thử theo bộ quy trình QT-01 đến QT-15. Danh mục 197 phòng lấy từ phương án chia phòng tháng 8/2026; thiết bị, yêu cầu, lịch và số liệu điện vẫn là dữ liệu mẫu. Thay đổi chỉ lưu trên trình duyệt này.</p>
+<div class="acct"><label for="acctSel">Đang dùng tài khoản</label><select id="acctSel"></select><span class="muted">Chế độ xem thử phân quyền: chọn tài khoản để thấy mỗi vai trò được làm gì. Bản chạy thử chưa có đăng nhập và bảo mật thật.</span></div>
+<nav id="nav" aria-label="Chức năng"></nav>
+</header>
+<main id="view"></main>
+<footer>
+<button class="btn ghost sm" id="copyData" type="button">Sao chép dữ liệu (JSON)</button>
+<button class="btn ghost sm" id="reset" type="button">Khôi phục dữ liệu mẫu</button>
+<span id="saveNote"></span>
+</footer>
+<div id="toast" class="toast" hidden></div>
+<script>
+{
+const KEY='qlts-demo-v1';
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DAY=864e5, HR=36e5, MIN=6e4;
+const NOW=Date.now();
+const T0=new Date(new Date().getFullYear(),new Date().getMonth(),new Date().getDate()).getTime();
+const p2=n=>String(n).padStart(2,'0');
+const iso=ms=>{const x=new Date(ms);return x.getFullYear()+'-'+p2(x.getMonth()+1)+'-'+p2(x.getDate())};
+const fd=s=>{const a=String(s).slice(0,10).split('-');return a[2]+'/'+a[1]+'/'+a[0]};
+const ft=ms=>{const x=new Date(ms);return p2(x.getHours())+':'+p2(x.getMinutes())};
+const fdt=ms=>fd(iso(ms))+' '+ft(ms);
+const num=n=>Math.round(n).toLocaleString('vi-VN');
+const WD=['CN','T2','T3','T4','T5','T6','T7'];
+const dayName=s=>{const x=new Date(s+'T00:00');return WD[x.getDay()]+', '+fd(s)};
+const diffDays=s=>Math.round((new Date(s+'T00:00').getTime()-T0)/DAY);
+const workdaysUntil=s=>{let n=0,t=T0;const e=new Date(s+'T00:00').getTime();while(t<e){t+=DAY;const w=new Date(t).getDay();if(w&&w!==6)n++}return n};
+
+/* ---------- dữ liệu mẫu ---------- */
+const TYPES={lv:'Làm việc',hop:'Phòng họp',ht:'Hội trường',kt:'Kỹ thuật',mc:'Phòng máy chủ',kho:'Kho, lưu trữ',vs:'Vệ sinh',sanh:'Sảnh, lễ tân',td:'Tiếp công dân',an:'An ninh, camera',dx:'Để xe',an2:'Nhà ăn',hl:'Hành lang, cầu thang',khac:'Khác'};
+const SECR={mc:'Hạn chế',kt:'Hạn chế',kho:'Hạn chế',an:'Hạn chế',sanh:'Công cộng',td:'Công cộng',ht:'Công cộng',dx:'Công cộng',an2:'Nội bộ'};
+const SYS=['Điện','Điều hòa, thông gió','Thang máy','Cấp thoát nước','PCCC','Phòng máy chủ','An ninh','Âm thanh, trình chiếu'];
+const PRIO={k:{n:'Khẩn cấp',arr:15,done:null,c:'c-k'},c:{n:'Cao',arr:60,done:4*60,c:'c-c'},t:{n:'Thường',arr:8*60,done:48*60,c:''},kh:{n:'Kế hoạch',arr:null,done:null,c:''}};
+const ROLES={
+  qtht:{n:'Quản trị hệ thống',p:{tk:'xq'}},
+  ld:{n:'Lãnh đạo',p:{tq:'x',kg:'x',tb:'x',bt:'x',sc:'xg',ht:'xg',su:'x',nl:'x'}},
+  bql:{n:'Trưởng Ban quản lý',p:{tq:'x',kg:'xs',tb:'xs',bt:'x',sc:'xgl',ht:'xgd',su:'xgd',sk:'x',nl:'x',tk:'x'},exp:true},
+  tt:{n:'Tổ trưởng',p:{tq:'x',kg:'x',tb:'xs',bt:'xd',sc:'xgl',ht:'xg',su:'xg',nl:'xg'}},
+  ktv:{n:'Kỹ thuật viên M&E',p:{tq:'x',kg:'x',tb:'xs',bt:'x',sc:'xgl',su:'xg',nl:'xg'},sys:['Điện','Điều hòa, thông gió','Thang máy','Cấp thoát nước','PCCC']},
+  bv:{n:'Bảo vệ',p:{tq:'x',kg:'x',sc:'g',ht:'x',su:'xg',sk:'xg'}},
+  lt:{n:'Lễ tân',p:{tq:'x',kg:'x',sc:'g',ht:'xg',sk:'xg'}},
+  cntt:{n:'Kỹ thuật viên CNTT',p:{tq:'x',kg:'x',tb:'xs',bt:'x',sc:'xgl',su:'xg'},sys:['Phòng máy chủ'],listScope:true},
+  kt:{n:'Kế toán, tài sản',p:{tq:'x',kg:'x',tb:'x',bt:'x',sc:'x',nl:'x'}},
+  dm:{n:'Đầu mối phòng',p:{tq:'x',kg:'xs',sc:'g',ht:'xg'},unit:'TCHC'},
+  nt:{n:'Nhà thầu',p:{tb:'x',bt:'x',sc:'l'},sys:['Thang máy'],listScope:true},
+  cx:{n:'Chỉ xem',p:{tq:'x',kg:'x',tb:'x',bt:'x',sc:'x',ht:'x',su:'x',nl:'x'}}
+};
+const MFA_REQ=['qtht','ld','bql','tt','cntt','nt','cx'];
+const seedAccounts=()=>[['qtht','Võ Thanh Sơn','Trung tâm Công nghệ thông tin',1],['ld','Nguyễn Hoàng Minh','Lãnh đạo Viện',1],['bql','Lê Minh Quân','TCHC',1],['tt','Trần Đức Huy','Tổ M&E',0],['ktv','Phạm Văn Toàn','Tổ M&E, ca 1',0],['bv','Đặng Văn Lực','Tổ An ninh – PCCC',0],['lt','Ngô Thu Trang','TCHC',0],['cntt','Bùi Quốc Khánh','Trung tâm Công nghệ thông tin',1],['kt','Hồ Thị Mai','KẾ TOÁN',0],['dm','Đỗ Ngọc Anh','TCHC',0],['nt','Lý Văn Phúc','Công ty bảo trì thang máy',1],['cx','Đoàn kiểm tra','Đoàn kiểm tra của cấp trên',1]].map(([id,name,unit,mfa])=>({id,role:id,name,unit,mfa:!!mfa,status:'Hoạt động',exp:id==='nt'?'2026-12-31':id==='cx'?iso(T0+30*DAY):null}));
+const ITYPES=['Cháy, khói','Mất điện lưới','Kẹt thang máy','Ngập, vỡ ống','Sự cố phòng máy chủ','Đột nhập, gây rối','Tai nạn, ốm đột ngột'];
+
+const ROOMDATA=[["N11-B2-01","N11-B2","dx","Bãi đỗ xe hầm B2",824.41,0,"","Công cộng"],["N11-B2-02","N11-B2","dx","Khu ram dốc và khu phía ram (S=189,01)",189.01,0,"","Công cộng"],["N11-B2-03","N11-B2","khac","Phòng (S=26,32)",26.32,0,"","Nội bộ"],["N11-B2-04","N11-B2","khac","Phòng (S=38,00)",38.0,0,"","Nội bộ"],["N11-B2-05","N11-B2","kt","Bể nước sinh hoạt, cứu hỏa",43.39,0,"","Hạn chế"],["N11-B2-06","N11-B2","khac","Phòng (S=22,68)",22.68,0,"","Nội bộ"],["N11-B2-07","N11-B2","khac","Phòng (S=25,18)",25.18,0,"","Nội bộ"],["N11-B2-08","N11-B2","kho","Kho 1",34.8,0,"","Nội bộ"],["N11-B2-09","N11-B2","kho","Kho 2",18.0,0,"","Nội bộ"],["N11-B2-10","N11-B2","khac","Phòng (S=10,95)",10.95,0,"","Nội bộ"],["N11-B2-11","N11-B2","hl","Sảnh thang máy, thang bộ",0,0,"","Công cộng"],["N11-B1-01","N11-B1","dx","Bãi đỗ xe hầm B1",787.76,0,"","Công cộng"],["N11-B1-02","N11-B1","dx","Đường dốc lên tầng 1",122.16,0,"","Công cộng"],["N11-B1-03","N11-B1","dx","Khu phía ram dốc (S=109,48)",109.48,0,"","Công cộng"],["N11-B1-04","N11-B1","kt","Phòng điện",29.4,0,"","Hạn chế"],["N11-B1-05","N11-B1","kt","Phòng bơm",23.74,0,"","Hạn chế"],["N11-B1-06","N11-B1","kho","Kho 1",21.0,0,"","Nội bộ"],["N11-B1-07","N11-B1","kho","Kho 2",11.76,0,"","Nội bộ"],["N11-B1-08","N11-B1","kho","Kho 3",11.72,0,"","Nội bộ"],["N11-B1-09","N11-B1","kho","Kho 4",12.38,0,"","Nội bộ"],["N11-B1-10","N11-B1","kho","Kho 5",18.0,0,"","Nội bộ"],["N11-B1-11","N11-B1","hl","Hành lang khu kho",41.32,0,"","Công cộng"],["N11-B1-12","N11-B1","khac","Phòng (S=10,95)",10.95,0,"","Nội bộ"],["N11-B1-13","N11-B1","hl","Sảnh thang máy, thang bộ",0,0,"","Công cộng"],["N11-B1-14","N11-B1","kt","Bể tự hoại",0,0,"","Hạn chế"],["N11-01-01","N11-01","lv","Văn thư",17.5,0,"Văn thư","Nội bộ"],["N11-01-02","N11-01","lv","Phòng (28 m²)",28.0,0,"","Nội bộ"],["N11-01-03","N11-01","lv","Phòng (23,7 m²)",23.7,0,"","Nội bộ"],["N11-01-04","N11-01","lv","Phòng VLXD",72.6,0,"VLXD","Nội bộ"],["N11-01-05","N11-01","lv","Phòng VLXD (nhỏ, cạnh WC khuyết tật)",0,0,"VLXD","Nội bộ"],["N11-01-06","N11-01","sanh","Sảnh chính",0,0,"","Công cộng"],["N11-01-07","N11-01","vs","WC nam, nữ, WC khuyết tật",0,0,"","Công cộng"],["N11-01-08","N11-01","kt","Hộp kỹ thuật điện, ELV, PCCC, hút khói",0,0,"","Hạn chế"],["N11-01-09","N11-01","hl","Sảnh thang máy, hành lang",0,0,"","Công cộng"],["N11-02-01","N11-02","lv","Phòng làm việc",41.8,0,"TƯ VẤN","Nội bộ"],["N11-02-02","N11-02","lv","Phòng làm việc",23.8,0,"TƯ VẤN","Nội bộ"],["N11-02-03","N11-02","lv","Phòng làm việc",57.5,0,"TƯ VẤN","Nội bộ"],["N11-02-04","N11-02","lv","Phòng làm việc",35.8,0,"TƯ VẤN","Nội bộ"],["N11-02-05","N11-02","lv","Phòng làm việc",22.7,0,"TƯ VẤN","Nội bộ"],["N11-02-06","N11-02","lv","Phòng làm việc",69.5,0,"HTQT","Nội bộ"],["N11-02-07","N11-02","vs","Khu vệ sinh nam, nữ",0,0,"","Công cộng"],["N11-02-08","N11-02","kt","Hộp kỹ thuật điện, ELV, PCCC, hút khói",0,0,"","Hạn chế"],["N11-02-09","N11-02","hl","Sảnh thang máy, hành lang",0,0,"","Công cộng"],["N11-03-01","N11-03","lv","Phòng làm việc",41.8,0,"TÀI NGUYÊN NƯỚC","Nội bộ"],["N11-03-02","N11-03","lv","Phòng làm việc",23.8,0,"TÀI NGUYÊN NƯỚC","Nội bộ"],["N11-03-03","N11-03","lv","Phòng làm việc",57.5,0,"TÀI NGUYÊN NƯỚC","Nội bộ"],["N11-03-04","N11-03","lv","Phòng làm việc",35.8,0,"TÀI NGUYÊN NƯỚC","Nội bộ"],["N11-03-05","N11-03","lv","Phòng làm việc",22.7,0,"TÀI NGUYÊN NƯỚC","Nội bộ"],["N11-03-06","N11-03","lv","Phòng làm việc",19,0,"TRẮC ĐỊA","Nội bộ"],["N11-03-07","N11-03","lv","Phòng làm việc",20,0,"TRẮC ĐỊA","Nội bộ"],["N11-03-08","N11-03","lv","Phòng làm việc",27.5,0,"TRẮC ĐỊA","Nội bộ"],["N11-03-09","N11-03","lv","Phòng làm việc",33.4,0,"TRẮC ĐỊA","Nội bộ"],["N11-03-10","N11-03","lv","Phòng làm việc nhỏ",8.1,0,"","Nội bộ"],["N11-03-11","N11-03","vs","Khu vệ sinh nam, nữ",0,0,"","Công cộng"],["N11-03-12","N11-03","kt","Hộp kỹ thuật điện, ELV, PCCC, hút khói",0,0,"","Hạn chế"],["N11-03-13","N11-03","hl","Sảnh thang máy, hành lang",0,0,"","Công cộng"],["N11-04-01","N11-04","lv","Phòng làm việc",41.8,0,"PCTT","Nội bộ"],["N11-04-02","N11-04","lv","Phòng làm việc",23.8,0,"PCTT","Nội bộ"],["N11-04-03","N11-04","lv","Phòng làm việc",57.5,0,"PCTT","Nội bộ"],["N11-04-04","N11-04","lv","Phòng làm việc",35.8,0,"PCTT","Nội bộ"],["N11-04-05","N11-04","lv","Phòng làm việc",22.7,0,"PCTT","Nội bộ"],["N11-04-06","N11-04","lv","Phòng làm việc",19,0,"HMT","Nội bộ"],["N11-04-07","N11-04","lv","Phòng làm việc",20,0,"HMT","Nội bộ"],["N11-04-08","N11-04","lv","Phòng làm việc",27.5,0,"HMT","Nội bộ"],["N11-04-09","N11-04","lv","Phòng làm việc",33.4,0,"HMT","Nội bộ"],["N11-04-10","N11-04","lv","Phòng làm việc nhỏ",8.1,0,"","Nội bộ"],["N11-04-11","N11-04","vs","Khu vệ sinh nam, nữ",0,0,"","Công cộng"],["N11-04-12","N11-04","kt","Hộp kỹ thuật điện, ELV, PCCC, hút khói",0,0,"","Hạn chế"],["N11-04-13","N11-04","hl","Sảnh thang máy, hành lang",0,0,"","Công cộng"],["N11-05-01","N11-05","lv","Phòng làm việc",41.8,0,"HẠ TẦNG","Nội bộ"],["N11-05-02","N11-05","lv","Phòng làm việc",23.8,0,"HẠ TẦNG","Nội bộ"],["N11-05-03","N11-05","lv","Phòng làm việc",33.8,0,"HẠ TẦNG","Nội bộ"],["N11-05-04","N11-05","lv","Phòng làm việc",16.6,0,"HẠ TẦNG","Nội bộ"],["N11-05-05","N11-05","lv","Phòng Phó Viện trưởng",40,0,"Phó Viện trưởng","Nội bộ"],["N11-05-06","N11-05","lv","Phòng nhỏ liền phòng Phó Viện trưởng",7.8,0,"Phó Viện trưởng","Nội bộ"],["N11-05-07","N11-05","lv","Phòng làm việc",7.5,0,"","Nội bộ"],["N11-05-08","N11-05","lv","Phòng GS1",19,0,"GS1","Nội bộ"],["N11-05-09","N11-05","lv","Phòng GS2",20,0,"GS2","Nội bộ"],["N11-05-10","N11-05","lv","Phòng GS3",27.5,0,"GS3","Nội bộ"],["N11-05-11","N11-05","khac","Thư viện",33.4,0,"THƯ VIỆN","Nội bộ"],["N11-05-12","N11-05","lv","Phòng làm việc nhỏ",8.1,0,"","Nội bộ"],["N11-05-13","N11-05","vs","Khu vệ sinh nam, nữ",0,0,"","Công cộng"],["N11-05-14","N11-05","kt","Hộp kỹ thuật điện, ELV, PCCC, hút khói",0,0,"","Hạn chế"],["N11-05-15","N11-05","hl","Sảnh thang máy, hành lang",0,0,"","Công cộng"],["N11-06-01","N11-06","khac","Phòng khánh tiết",55,0,"","Nội bộ"],["N11-06-02","N11-06","lv","Phòng Viện trưởng",53,0,"Viện trưởng","Nội bộ"],["N11-06-03","N11-06","lv","Phòng Viện trưởng (phòng thứ hai)",34,0,"Viện trưởng","Nội bộ"],["N11-06-04","N11-06","hop","Phòng họp nhỏ",29.5,13,"","Nội bộ"],["N11-06-05","N11-06","lv","Phòng làm việc",7.5,0,"","Nội bộ"],["N11-06-06","N11-06","lv","Phòng làm việc",29.7,0,"KẾ TOÁN","Nội bộ"],["N11-06-07","N11-06","lv","Phòng làm việc",33.4,0,"KẾ TOÁN","Nội bộ"],["N11-06-08","N11-06","khac","Không gian mở phía tây (không ngăn phòng)",0,0,"","Nội bộ"],["N11-06-09","N11-06","vs","Khu vệ sinh nam, nữ",0,0,"","Công cộng"],["N11-06-10","N11-06","kt","Hộp kỹ thuật điện, ELV, PCCC, hút khói",0,0,"","Hạn chế"],["N11-06-11","N11-06","hl","Sảnh thang máy, hành lang",0,0,"","Công cộng"],["N11-07-01","N11-07","hop","Phòng họp nhỏ",64.5,29,"","Nội bộ"],["N11-07-02","N11-07","lv","Phòng làm việc",33.8,0,"TCHC","Nội bộ"],["N11-07-03","N11-07","lv","Phòng Phó Viện trưởng",40,0,"Phó Viện trưởng","Nội bộ"],["N11-07-04","N11-07","lv","Phòng nhỏ liền phòng Phó Viện trưởng",7.8,0,"Phó Viện trưởng","Nội bộ"],["N11-07-05","N11-07","lv","Phòng làm việc",16.6,0,"TCHC","Nội bộ"],["N11-07-06","N11-07","lv","Phòng làm việc",9.3,0,"","Nội bộ"],["N11-07-07","N11-07","lv","Phòng Phó Viện trưởng",50.5,0,"Phó Viện trưởng","Nội bộ"],["N11-07-08","N11-07","lv","Phòng làm việc",18.2,0,"KẾ HOẠCH","Nội bộ"],["N11-07-09","N11-07","lv","Phòng làm việc",33.4,0,"KẾ HOẠCH","Nội bộ"],["N11-07-10","N11-07","vs","Khu vệ sinh nam, nữ",0,0,"","Công cộng"],["N11-07-11","N11-07","kt","Hộp kỹ thuật điện, ELV, PCCC, hút khói",0,0,"","Hạn chế"],["N11-07-12","N11-07","hl","Sảnh thang máy, hành lang",0,0,"","Công cộng"],["N11-08-01","N11-08","khac","Phòng truyền thống",55,0,"","Nội bộ"],["N11-08-02","N11-08","lv","Phòng làm việc",53,0,"","Nội bộ"],["N11-08-03","N11-08","lv","Phòng làm việc",34,0,"","Nội bộ"],["N11-08-04","N11-08","lv","Phòng làm việc",29.5,0,"THỦY CÔNG","Nội bộ"],["N11-08-05","N11-08","lv","Phòng làm việc",7.5,0,"","Nội bộ"],["N11-08-06","N11-08","lv","Phòng làm việc",19,0,"THỦY CÔNG","Nội bộ"],["N11-08-07","N11-08","lv","Phòng làm việc",20,0,"THỦY CÔNG","Nội bộ"],["N11-08-08","N11-08","lv","Phòng làm việc",27.5,0,"THỦY CÔNG","Nội bộ"],["N11-08-09","N11-08","lv","Phòng làm việc",33.4,0,"THỦY CÔNG","Nội bộ"],["N11-08-10","N11-08","lv","Phòng làm việc nhỏ",8.1,0,"","Nội bộ"],["N11-08-11","N11-08","vs","Khu vệ sinh nam, nữ",0,0,"","Công cộng"],["N11-08-12","N11-08","kt","Hộp kỹ thuật điện, ELV, PCCC, hút khói",0,0,"","Hạn chế"],["N11-08-13","N11-08","hl","Sảnh thang máy, hành lang",0,0,"","Công cộng"],["N11-09-01","N11-09","lv","Phòng làm việc",41.8,0,"","Nội bộ"],["N11-09-02","N11-09","lv","Phòng làm việc",23.8,0,"","Nội bộ"],["N11-09-03","N11-09","lv","Phòng làm việc",57.5,0,"","Nội bộ"],["N11-09-04","N11-09","lv","Phòng làm việc",16.3,0,"","Nội bộ"],["N11-09-05","N11-09","lv","Phòng làm việc",22.7,0,"","Nội bộ"],["N11-09-06","N11-09","mc","Phòng máy chủ, điều hành mạng, camera quan trắc tòa nhà",17.5,0,"","Hạn chế"],["N11-09-07","N11-09","lv","Phòng làm việc",19,0,"","Nội bộ"],["N11-09-08","N11-09","lv","Phòng làm việc",20,0,"TCHC","Nội bộ"],["N11-09-09","N11-09","lv","Phòng làm việc",27.5,0,"BQLDA","Nội bộ"],["N11-09-10","N11-09","lv","Phòng làm việc",33.4,0,"KẾ TOÁN","Nội bộ"],["N11-09-11","N11-09","lv","Phòng làm việc nhỏ",8.1,0,"","Nội bộ"],["N11-09-12","N11-09","vs","Khu vệ sinh nam, nữ",0,0,"","Công cộng"],["N11-09-13","N11-09","kt","Hộp kỹ thuật điện, ELV, PCCC, hút khói",0,0,"","Hạn chế"],["N11-09-14","N11-09","hl","Sảnh thang máy, hành lang",0,0,"","Công cộng"],["N11-10-01","N11-10","ht","Hội trường chuyên dùng",143,130,"","Công cộng"],["N11-10-02","N11-10","kt","Phòng hậu kỳ (phục vụ hội trường)",16.5,0,"","Hạn chế"],["N11-10-03","N11-10","kho","Kho",12.5,0,"","Nội bộ"],["N11-10-04","N11-10","lv","Phòng làm việc chuyên gia quốc tế",20.2,0,"","Nội bộ"],["N11-10-05","N11-10","lv","Phòng làm việc chuyên gia quốc tế (nhỏ)",10.3,0,"","Nội bộ"],["N11-10-06","N11-10","hop","Phòng họp nhỏ",79,36,"","Nội bộ"],["N11-10-07","N11-10","vs","Khu vệ sinh nam, nữ",0,0,"","Công cộng"],["N11-10-08","N11-10","kt","Hộp kỹ thuật điện, ELV, PCCC, hút khói",0,0,"","Hạn chế"],["N11-10-09","N11-10","hl","Sảnh thang máy, hành lang",0,0,"","Công cộng"],["N11-11-01","N11-11","an2","Phòng ăn tập thể (khu chính)",94,0,"","Nội bộ"],["N11-11-02","N11-11","an2","Phòng ăn tập thể (phòng phía tây)",33,0,"","Nội bộ"],["N11-11-03","N11-11","an2","Phòng ăn tập thể (phòng phía đông)",33,0,"","Nội bộ"],["N11-11-04","N11-11","an2","Phòng ăn tập thể (phòng 39 m²)",39,0,"","Nội bộ"],["N11-11-05","N11-11","an2","Phòng ăn tập thể (phòng 36 m²)",36,0,"","Nội bộ"],["N11-11-06","N11-11","khac","Thông tầng",0,0,"","Nội bộ"],["N11-11-07","N11-11","vs","Khu vệ sinh nam, nữ",0,0,"","Công cộng"],["N11-11-08","N11-11","kt","Hộp kỹ thuật điện, ELV, PCCC, hút khói",0,0,"","Hạn chế"],["N11-11-09","N11-11","hl","Sảnh thang máy, hành lang",0,0,"","Công cộng"],["N11-M-01","N11-M","kt","Sàn mái (bệ máy lạnh, bồn nước)",303.77,0,"","Hạn chế"],["N11-M-02","N11-M","kt","Tum thang (S=32,00)",32.0,0,"","Hạn chế"],["N11-M-03","N11-M","kt","Tum, phòng kỹ thuật (S=33,10)",33.1,0,"","Hạn chế"],["N11-M-04","N11-M","kt","Các ô kỹ thuật nhỏ trên tum",57.8,0,"","Hạn chế"],["N5-H-01","N5-H","dx","Khu vực để xe",242.0,0,"","Công cộng"],["N5-H-02","N5-H","kt","Phòng điện",9.7,0,"","Hạn chế"],["N5-H-03","N5-H","kt","Bể tự hoại V=15 m³",0,0,"","Hạn chế"],["N5-H-04","N5-H","hl","Sảnh thang, ram dốc",0,0,"","Công cộng"],["N5-01-01","N5-01","mc","Phòng máy chủ",30,0,"","Hạn chế"],["N5-01-02","N5-01","lv","Phòng làm việc",20,0,"","Nội bộ"],["N5-01-03","N5-01","lv","Phòng làm việc",20,0,"NỀN MÓNG","Nội bộ"],["N5-01-04","N5-01","lv","Phòng làm việc",15,0,"NỀN MÓNG","Nội bộ"],["N5-01-05","N5-01","lv","Phòng làm việc",17,0,"NỀN MÓNG","Nội bộ"],["N5-01-06","N5-01","lv","Phòng làm việc",30,0,"NỀN MÓNG","Nội bộ"],["N5-01-07","N5-01","vs","WC nam",14.6,0,"","Công cộng"],["N5-01-08","N5-01","vs","WC nữ",13.6,0,"","Công cộng"],["N5-01-09","N5-01","khac","Khu pha chế",12.6,0,"","Nội bộ"],["N5-01-10","N5-01","sanh","Sảnh chính",0,0,"","Công cộng"],["N5-02-01","N5-02","ht","Hội trường",160.1,146,"","Công cộng"],["N5-02-02","N5-02","vs","WC nam",14.6,0,"","Công cộng"],["N5-02-03","N5-02","vs","WC nữ",13.6,0,"","Công cộng"],["N5-02-04","N5-02","khac","Khu pha chế",11.0,0,"","Nội bộ"],["N5-02-05","N5-02","hl","Sảnh tầng",0,0,"","Công cộng"],["N5-03-01","N5-03","hop","Phòng hội thảo, đào tạo, tập huấn",43.0,20,"","Nội bộ"],["N5-03-02","N5-03","lv","Phòng làm việc",23.0,0,"TT DỰ BÁO","Nội bộ"],["N5-03-03","N5-03","lv","Phòng làm việc",17.3,0,"TT DỰ BÁO","Nội bộ"],["N5-03-04","N5-03","lv","Phòng làm việc",18.8,0,"TT DỰ BÁO","Nội bộ"],["N5-03-05","N5-03","lv","Phòng làm việc",21.4,0,"TT DỰ BÁO","Nội bộ"],["N5-03-06","N5-03","vs","WC nam",14.6,0,"","Công cộng"],["N5-03-07","N5-03","vs","WC nữ",13.6,0,"","Công cộng"],["N5-03-08","N5-03","khac","Khu pha chế",12.6,0,"","Nội bộ"],["N5-03-09","N5-03","hl","Sảnh tầng",0,0,"","Công cộng"],["N5-04-01","N5-04","lv","Phòng làm việc",138.1,0,"THỦY NÔNG","Nội bộ"],["N5-04-02","N5-04","lv","Phòng làm việc",21.1,0,"THỦY NÔNG","Nội bộ"],["N5-04-03","N5-04","vs","WC nam",14.6,0,"","Công cộng"],["N5-04-04","N5-04","vs","WC nữ",13.6,0,"","Công cộng"],["N5-04-05","N5-04","khac","Khu pha chế",12.6,0,"","Nội bộ"],["N5-04-06","N5-04","hl","Sảnh tầng",0,0,"","Công cộng"],["N5-05-01","N5-05","an2","Nhà ăn uống (khu chính)",101.7,0,"","Nội bộ"],["N5-05-02","N5-05","an2","Nhà ăn uống (khu phụ)",22.3,0,"","Nội bộ"],["N5-05-03","N5-05","an2","Nhà ăn uống (phòng 34,2 m²)",34.2,0,"","Nội bộ"],["N5-05-04","N5-05","vs","WC nam",14.6,0,"","Công cộng"],["N5-05-05","N5-05","vs","WC nữ",13.6,0,"","Công cộng"],["N5-05-06","N5-05","khac","Khu pha chế",11.0,0,"","Nội bộ"],["N5-05-07","N5-05","hl","Sảnh tầng",0,0,"","Công cộng"]];
+function seed(){
+  let s=20261201;const rnd=()=>(s=s*16807%2147483647)/2147483647;const ri=(a,b)=>a+Math.floor(rnd()*(b-a+1));
+  const floors=[{id:'N11-B2',b:'A',n:'Nhà 11 tầng, hầm B2',s:'B2',lv:-2},{id:'N11-B1',b:'A',n:'Nhà 11 tầng, hầm B1',s:'B1',lv:-1}];
+  for(let i=1;i<=11;i++)floors.push({id:'N11-'+p2(i),b:'A',n:'Nhà 11 tầng, tầng '+i,s:'T'+i,lv:i});
+  floors.push({id:'N11-M',b:'A',n:'Nhà 11 tầng, mái',s:'Mái',lv:12});
+  floors.push({id:'N5-H',b:'B',n:'Nhà 5 tầng, hầm',s:'Hầm',lv:-1});
+  for(let i=1;i<=5;i++)floors.push({id:'N5-'+p2(i),b:'B',n:'Nhà 5 tầng, tầng '+i,s:'T'+i,lv:i});
+  const rooms=ROOMDATA.map(([code,floor,type,name,area,seats,unit,sec])=>({code,floor,type,name,area,seats,people:0,unit,sec}));
+  floors.forEach(f=>{const c={};rooms.filter(r=>r.floor===f.id&&r.unit).forEach(r=>c[r.unit]=(c[r.unit]||0)+r.area);const k=Object.keys(c).sort((a,b)=>c[b]-c[a]);f.unit=k.slice(0,2).join(', ')});
+
+  const assets=[];let an=0;
+  const A=(name,sys,room,intv,yr)=>{an++;const pre={'Điện':'DIEN','Điều hòa, thông gió':'DH','Thang máy':'TM','Cấp thoát nước':'NUOC','PCCC':'PCCC','Phòng máy chủ':'MC','An ninh':'AN','Âm thanh, trình chiếu':'AT'}[sys];const last=T0-Math.floor(rnd()*intv*1.1)*DAY;assets.push({code:pre+'-'+p2(an).padStart(3,'0'),name,sys,room,intv,last,year:yr||ri(2023,2024),state:'Hoạt động'})};
+  A('Tủ điện tổng','Điện','N11-B1-04',90);A('Máy phát điện dự phòng','Điện','N11-B1-04',30);A('Bộ chuyển nguồn tự động ATS','Điện','N11-B1-04',90);A('Tủ điện nhà 5 tầng','Điện','N5-H-02',90);A('Hệ thống chống sét, nối đất','Điện','N11-M-01',365);
+  ['Thang máy nhà 11 tầng số 1','Thang máy nhà 11 tầng số 2','Thang máy nhà 11 tầng số 3'].forEach(n=>A(n,'Thang máy','N11-M-02',30));A('Thang máy nhà 5 tầng','Thang máy','N5-H-04',30);
+  A('Cụm dàn nóng điều hòa nhà 11 tầng','Điều hòa, thông gió','N11-M-01',90);A('Cụm dàn nóng điều hòa nhà 5 tầng','Điều hòa, thông gió','N5-05-07',90);A('Quạt hút khói hầm B2','Điều hòa, thông gió','N11-B2-01',30);A('Quạt hút khói hầm B1','Điều hòa, thông gió','N11-B1-01',30);A('Quạt tăng áp cầu thang','Điều hòa, thông gió','N11-M-03',30);
+  A('Bơm sinh hoạt 1','Cấp thoát nước','N11-B1-05',90);A('Bơm sinh hoạt 2','Cấp thoát nước','N11-B1-05',90);A('Bơm hố thu hầm B2','Cấp thoát nước','N11-B2-01',7);A('Bể nước sinh hoạt, cứu hỏa','Cấp thoát nước','N11-B2-05',180);A('Bồn nước mái','Cấp thoát nước','N11-M-01',180);
+  A('Tủ báo cháy trung tâm','PCCC','N11-01-06',30);A('Bơm chữa cháy động cơ điện','PCCC','N11-B1-05',7);A('Bơm chữa cháy động cơ diesel','PCCC','N11-B1-05',7);A('Bơm bù áp','PCCC','N11-B1-05',30);A('Hệ thống chữa cháy khí phòng máy chủ','PCCC','N11-09-06',180);
+  A('UPS phòng máy chủ 1','Phòng máy chủ','N11-09-06',30);A('UPS phòng máy chủ 2','Phòng máy chủ','N11-09-06',30);A('Điều hòa chính xác 1','Phòng máy chủ','N11-09-06',90);A('Điều hòa chính xác 2','Phòng máy chủ','N11-09-06',90);
+  A('Đầu ghi camera trung tâm','An ninh','N11-09-06',30);A('Hệ thống kiểm soát ra vào','An ninh','N11-01-06',90);A('Âm thanh, trình chiếu hội trường nhà 5 tầng','Âm thanh, trình chiếu','N5-02-01',30);A('Âm thanh, trình chiếu hội trường tầng 10','Âm thanh, trình chiếu','N11-10-02',30);
+  floors.filter(f=>f.lv>=1&&f.lv<=11).forEach(f=>{const kt=rooms.find(r=>r.floor===f.id&&r.type==='kt')||rooms.find(r=>r.floor===f.id&&r.type==='hl')||rooms.find(r=>r.floor===f.id);const fl=(f.b==='A'?'N11':'N5')+' tầng '+f.lv;A('Tủ điện tầng '+fl,'Điện',kt.code,90);A('Cụm bình chữa cháy tầng '+fl,'PCCC',kt.code,30);A('Cụm dàn lạnh tầng '+fl,'Điều hòa, thông gió',kt.code,90)});
+
+  const tk=[];let tn=0;const T=(min,room,sys,desc,prio,status,arr,done,who)=>{tn++;const c=NOW-min*MIN;tk.push({id:'YC-'+String(tn).padStart(4,'0'),created:c,room,sys,desc,prio,status,arrived:arr==null?null:c+arr*MIN,done:done==null?null:c+done*MIN,who:who||''})};
+  T(38,'N11-07-02','Cấp thoát nước','Nước rò từ trần, nhỏ giọt xuống bàn làm việc','k','Đang xử lý',9,null,'Tổ M&E ca 1');
+  T(50,'N5-02-01','Điều hòa, thông gió','Điều hòa hội trường không lạnh, chiều nay có hội nghị','c','Mới',null,null,'');
+  T(95,'N11-07-01','Âm thanh, trình chiếu','Màn hình phòng họp nhỏ tầng 7 không nhận tín hiệu','c','Đang xử lý',40,null,'Tổ Dịch vụ');
+  T(300,'N11-04-02','Điện','Ổ cắm dưới bàn không có điện','t','Mới',null,null,'');
+  T(140,'N5-H-04','Thang máy','Thang máy nhà 5 tầng dừng lệch tầng, cửa mở chậm','c','Mới',null,null,'');
+  T(26*60,'N11-09-12','Cấp thoát nước','Vòi rửa tay khu vệ sinh nam chảy yếu','t','Chờ vật tư',120,null,'Tổ M&E ca 2');
+  T(30*60,'N11-06-06','Điện','Hai đèn trần nhấp nháy','t','Đang xử lý',200,null,'Tổ M&E ca 1');
+  T(4*1440,'N11-03-01','Điện','Hỏng đèn hành lang trước phòng','t','Hoàn thành',90,600,'Tổ M&E ca 1');
+  T(5*1440,'N11-08-04','Điều hòa, thông gió','Dàn lạnh phòng làm việc chảy nước','c','Hoàn thành',35,190,'Tổ M&E ca 2');
+  T(6*1440,'N11-B1-01','Điện','Đèn bãi xe hầm B1 tắt một dãy','t','Hoàn thành',300,1500,'Tổ M&E ca 3');
+  T(8*1440,'N11-05-03','Khác','Khóa cửa phòng bị kẹt','t','Hoàn thành',240,3600,'Tổ Dịch vụ');
+  T(10*1440,'N11-09-06','Phòng máy chủ','Cảnh báo nhiệt độ phòng máy chủ vượt ngưỡng','k','Hoàn thành',8,95,'Tổ M&E ca 2');
+  T(12*1440,'N11-10-06','Âm thanh, trình chiếu','Micro không dây phòng họp nhỏ tầng 10 mất tiếng','c','Hoàn thành',75,260,'Tổ Dịch vụ');
+  T(20*1440,'N11-10-04','Điều hòa, thông gió','Điều hòa kêu to','t','Hoàn thành',600,2400,'Nhà thầu điều hòa');
+
+  const bk=[];let bn=0;const B=(d,room,st,en,unit,title,ppl,status)=>{bn++;bk.push({id:'DK-'+String(bn).padStart(3,'0'),date:iso(T0+d*DAY),room,start:st,end:en,unit,title,people:ppl,status})};
+  B(0,'N11-07-01','08:00','09:30','Lãnh đạo Viện','Giao ban lãnh đạo tuần',18,'Đã duyệt');
+  B(0,'N5-02-01','14:00','16:30','TCHC','Hội nghị triển khai nhiệm vụ năm 2027',130,'Đã duyệt');
+  B(0,'N11-10-06','09:00','11:00','PCTT','Họp trực tuyến với các đơn vị',24,'Đã duyệt');
+  B(1,'N11-10-01','08:00','11:30','TCHC','Tập huấn quy trình quản lý trụ sở',90,'Đã duyệt');
+  B(1,'N11-06-04','14:00','15:00','KẾ TOÁN','Họp chuyên môn',10,'Chờ duyệt');
+  B(2,'N11-10-01','08:00','11:00','TÀI NGUYÊN NƯỚC','Hội thảo khoa học',110,'Chờ duyệt');
+  B(3,'N5-03-01','15:00','16:00','TT DỰ BÁO','Họp chuyên đề dự báo',8,'Đã duyệt');
+  B(6,'N5-02-01','08:00','17:00','TCHC','Diễn tập phương án PCCC và CNCH',140,'Đã duyệt');
+
+  const inc=[];let inn=0;const I=(min,type,loc,desc,act,rep)=>{inn++;inc.push({id:'SC-'+String(inn).padStart(3,'0'),time:NOW-min*MIN,type,loc,desc,act,report:rep})};
+  I(3*60,'Kẹt thang máy','Thang máy nhà 11 tầng số 3','Thang dừng giữa tầng 6 và 7, 3 người trong cabin','Liên lạc qua intercom; nhà thầu thang máy cứu hộ sau 22 phút; tạm dừng thang chờ kiểm tra',false);
+  I(3*1440,'Mất điện lưới','Toàn trụ sở','Mất điện lưới 12 phút','Máy phát tự khởi động sau 11 giây; ATS chuyển nguồn bình thường',true);
+  I(9*1440,'Cháy, khói','Nhà 11 tầng, tầng 6','Đầu báo khói hành lang báo động','Kiểm tra tại chỗ: báo giả do bụi thi công; vệ sinh đầu báo',true);
+  I(16*1440,'Ngập, vỡ ống','Nhà 11 tầng, hầm B2','Nước dâng 5 cm tại hố thu sau mưa lớn','Chạy bơm dự phòng; dựng tấm chắn dốc hầm',true);
+
+  const vis=[];let vn=0;const V=(min,name,org,meet,card,out)=>{vn++;vis.push({id:'K-'+String(vn).padStart(3,'0'),in:NOW-min*MIN,out:out==null?null:NOW-out*MIN,name,org,meet,card})};
+  V(210,'Lê Văn Hùng','Công ty bảo trì thang máy','Tổ M&E','TK-01',null);V(180,'Phạm Thị Lan','Đơn vị đối tác','KẾ HOẠCH','TK-02',60);V(120,'Trần Quốc Bảo','Công ty tư vấn','TƯ VẤN','TK-03',90);V(75,'Nguyễn Minh Tâm','Ủy ban nhân dân phường','TCHC','TK-04',null);V(40,'Đỗ Thu Hà','Báo chí','TCHC','TK-05',null);
+
+  const meters=['Nhà 11 tầng (chiếu sáng, ổ cắm)','Nhà 5 tầng','Điều hòa','Hầm, bơm, quạt','Phòng máy chủ'];const base=[34000,9800,46000,8600,9500];
+  const energy=[];const cur=new Date(T0);for(let k=23;k>=0;k--){const d=new Date(cur.getFullYear(),cur.getMonth()-k,1);const m=d.getMonth();const season=1+0.16*Math.cos((m-3.5)/12*2*Math.PI);const yearAdj=k>=12?1.045:1;energy.push({ym:d.getFullYear()+'-'+p2(m+1),v:base.map((b,i)=>Math.round(b*(i===2?season:1+(season-1)*0.25)*yearAdj*(0.96+rnd()*0.08)*(k===0?new Date().getDate()/30:1)))})}
+  return {v:2,floors,rooms,assets,tickets:tk,bookings:bk,incidents:inc,visitors:vis,meters,energy,mlog:[]};
+}
+
+let S;try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){S=null}
+if(!S||S.v!==2)S=seed();
+if(!S.accounts)S.accounts=seedAccounts();
+const AKEY='qlts-demo-audit',UKEY='qlts-demo-acct';
+let AUD=[];try{AUD=JSON.parse(localStorage.getItem(AKEY)||'[]')}catch(e){AUD=[]}
+let CUR='bql';try{CUR=localStorage.getItem(UKEY)||'bql'}catch(e){}
+const acct=()=>S.accounts.find(a=>a.id===CUR&&a.status!=='Khóa')||S.accounts.find(a=>a.id==='bql');
+const R=()=>ROLES[acct().role];
+const can=(m,a)=>(R().p[m]||'').includes(a);
+const logAud=m=>{AUD.push({t:Date.now(),a:acct().id,m});if(AUD.length>500)AUD.shift();try{localStorage.setItem(AKEY,JSON.stringify(AUD))}catch(e){}};
+const acctName=id=>{const a=S.accounts.find(x=>x.id===id);return a?a.name+' ('+ROLES[a.role].n+')':id};
+const scopeOf=k=>{const r=ROLES[k];return k==='qtht'?'Tài khoản và nhật ký; không xem dữ liệu nghiệp vụ':r.unit?'Các phòng của '+r.unit:r.sys?(r.listScope?'Chỉ hệ thống ':'Xử lý hệ thống ')+r.sys.join(', '):'Toàn trụ sở'};
+const scopeText=()=>'Vai trò '+R().n+' không có quyền thao tác ở mục này. Phạm vi: '+scopeOf(acct().role)+'.';
+const listOk=sys=>!R().listScope||R().sys.includes(sys);
+const sysOk=sys=>!R().sys||R().sys.includes(sys);
+const unitOk=r=>!R().unit||(r&&r.unit===R().unit);
+const canRoom=r=>can('kg','s')&&unitOk(r);
+const canReport=r=>can('sc','g')&&unitOk(r);
+const canAsset=a=>can('tb','s')&&sysOk(a.sys);
+const canAct=t=>can('sc','l')&&sysOk(t.sys);
+const tkOk=t=>{const r=R();if(r.listScope)return r.sys.includes(t.sys);if(r.unit){const rm=S.rooms.find(x=>x.code===t.room);return !!rm&&rm.unit===r.unit}if(can('sc','x')||can('sc','l'))return true;return t.by===acct().id};
+const undo=[];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));$('#saveNote').textContent='Đã lưu trên trình duyệt này.'}catch(e){$('#saveNote').textContent='Trình duyệt không cho lưu; dữ liệu mất khi tải lại trang.'}};
+const commit=(msg,fn)=>{undo.push(JSON.stringify(S));if(undo.length>15)undo.shift();fn();if(!S.accounts)S.accounts=seedAccounts();logAud(msg);save();render();toast(msg,true)};
+let tt;const toast=(msg,canUndo)=>{const t=$('#toast');t.innerHTML='<span>'+esc(msg)+'</span>'+(canUndo?'<button type="button" id="undoBtn">Hoàn tác</button>':'');t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,6000);const u=$('#undoBtn');if(u)u.onclick=()=>{const p=undo.pop();if(p){S=JSON.parse(p);logAud('Hoàn tác: '+msg);save();render()}t.hidden=true}};
+
+/* ---------- tính toán ---------- */
+const roomOf=c=>S.rooms.find(r=>r.code===c);
+const floorOf=id=>S.floors.find(f=>f.id===id);
+const rName=c=>{const r=roomOf(c);return r?r.code+' '+r.name:c};
+const due=a=>a.last+a.intv*DAY;
+const dueDays=a=>Math.floor((due(a)-T0)/DAY);
+const openT=()=>S.tickets.filter(t=>t.status!=='Hoàn thành');
+const sla=t=>{const p=PRIO[t.prio];const o={};if(p.arr!=null)o.arrLeft=t.created+p.arr*MIN-NOW;if(p.done!=null)o.doneLeft=t.created+p.done*MIN-NOW;const open=t.status!=='Hoàn thành';o.late=open&&((t.arrived==null&&o.arrLeft!=null&&o.arrLeft<0)||(o.doneLeft!=null&&o.doneLeft<0));return o};
+const slaOk=t=>{const p=PRIO[t.prio];if(p.arr!=null&&t.arrived!=null&&t.arrived>t.created+p.arr*MIN)return false;if(p.done!=null&&t.done!=null&&t.done>t.created+p.done*MIN)return false;return true};
+const fmtLeft=ms=>{const a=Math.abs(ms),neg=ms<0;const s=a<HR?Math.round(a/MIN)+' phút':a<DAY?Math.round(a/HR)+' giờ':Math.round(a/DAY)+' ngày';return neg?'quá '+s:'còn '+s};
+const floorStatus=fid=>{const codes=new Set(S.rooms.filter(r=>r.floor===fid).map(r=>r.code));const hot=openT().some(t=>codes.has(t.room)&&(t.prio==='k'||t.prio==='c'));const fl=floorOf(fid);const rx=new RegExp(fl.n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?!\\d)');const inc=S.incidents.some(i=>!i.report&&(rx.test(i.loc)||[...codes].some(c=>i.loc.includes(c))));const od=S.assets.some(a=>codes.has(a.room)&&dueDays(a)<0);return hot||inc?'hot':od?'warn':'ok'};
+const monthTotal=e=>e.v.reduce((a,b)=>a+b,0);
+
+/* ---------- điều hướng ---------- */
+const VIEWS=[['tong-quan','Tổng quan'],['khong-gian','Không gian'],['thiet-bi','Thiết bị'],['bao-tri','Bảo trì'],['sua-chua','Sửa chữa'],['hoi-truong','Hội trường, phòng họp'],['su-co','Sự cố, an ninh'],['nang-luong','Năng lượng'],['tai-khoan','Tài khoản, nhật ký']];
+const MOD={'tong-quan':['tq'],'khong-gian':['kg'],'thiet-bi':['tb'],'bao-tri':['bt'],'sua-chua':['sc'],'hoi-truong':['ht'],'su-co':['su','sk'],'nang-luong':['nl'],'tai-khoan':['tk']};
+const allowed=h=>(MOD[h]||[]).some(m=>(R().p[m]||'').length>0);
+let ui={floor:'A07',room:null,sys:'',q:'',tf:'Đang mở',prefRoom:''};
+const cur=()=>{const h=location.hash.slice(1);if(VIEWS.some(v=>v[0]===h)&&allowed(h))return h;const f=VIEWS.find(v=>allowed(v[0]));return f?f[0]:'tai-khoan'};
+const go=h=>{if(location.hash.slice(1)===h)render();else location.hash=h};
+addEventListener('hashchange',render);
+
+function nav(){const c=cur();const counts={'sua-chua':openT().filter(tkOk).filter(t=>t.prio==='k'||t.prio==='c').length,'bao-tri':S.assets.filter(a=>listOk(a.sys)&&dueDays(a)<0).length,'hoi-truong':can('ht','d')?S.bookings.filter(b=>b.status==='Chờ duyệt').length:0};$('#nav').innerHTML=VIEWS.filter(v=>allowed(v[0])).map(([h,n])=>'<button type="button" data-h="'+h+'"'+(h===c?' aria-current="page"':'')+'>'+n+(counts[h]?'<span class="n">'+counts[h]+'</span>':'')+'</button>').join('');$('#nav').querySelectorAll('button').forEach(b=>b.onclick=()=>go(b.dataset.h))}
+
+/* ---------- tổng quan ---------- */
+let roBld=null;
+function vOverview(){
+  const ot=openT(),hot=ot.filter(t=>t.prio==='k'||t.prio==='c');const od=S.assets.filter(a=>dueDays(a)<0),soon=S.assets.filter(a=>{const d=dueDays(a);return d>=0&&d<=7});
+  const recent=S.tickets.filter(t=>t.status==='Hoàn thành'&&t.created>NOW-30*DAY);const ok=recent.length?Math.round(recent.filter(slaOk).length/recent.length*100):100;
+  const ppl=S.rooms.reduce((a,r)=>a+r.people,0),seats=S.rooms.filter(r=>r.type==='lv').reduce((a,r)=>a+r.seats,0);
+  const e=S.energy,last=e[e.length-1],prevY=e[e.length-13];const day=new Date().getDate();const chg=prevY?(monthTotal(last)/(monthTotal(prevY)*day/30)-1)*100:0;
+  const inside=S.visitors.filter(v=>!v.out).length;
+  const today=iso(T0),tom=iso(T0+DAY);const bks=S.bookings.filter(b=>(b.date===today||b.date===tom)&&b.status!=='Từ chối').sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start));
+  const todo=[...hot.map(t=>({h:2,html:'<span class="chip '+PRIO[t.prio].c+'">'+PRIO[t.prio].n+'</span><div class="t">'+esc(t.desc)+'<br><small>'+esc(rName(t.room))+' · '+(sla(t).late?'<b style="color:var(--brick)">quá hạn</b>':esc(t.status))+'</small></div>',go:'sua-chua'})),
+    ...S.incidents.filter(i=>!i.report).map(i=>({h:2,html:'<span class="chip c-c">Sự cố</span><div class="t">Chưa có biên bản: '+esc(i.type)+', '+esc(i.loc)+'<br><small>Hạn biên bản '+fdt(i.time+DAY)+'</small></div>',go:'su-co'})),
+    ...od.sort((a,b)=>due(a)-due(b)).slice(0,4).map(a=>({h:1,html:'<span class="chip c-w">Quá hạn</span><div class="t">Bảo trì '+esc(a.name)+'<br><small>Quá '+(-dueDays(a))+' ngày · '+esc(rName(a.room))+'</small></div>',go:'bao-tri'})),
+    ...S.bookings.filter(b=>b.status==='Chờ duyệt').map(b=>({h:0,html:'<span class="chip">Chờ duyệt</span><div class="t">'+esc(b.title)+'<br><small>'+dayName(b.date)+' '+esc(b.start)+' · '+esc(rName(b.room))+'</small></div>',go:'hoi-truong'}))];
+  return '<div class="grid g2"><section class="panel figp"><h2>'+(hot.length?hot.length+' việc khẩn hoặc ưu tiên cao đang mở':'Không có việc khẩn đang mở')+'</h2><div class="fig" id="bld" role="group" aria-label="Mặt cắt nhà 11 tầng và nhà 5 tầng, bấm vào tầng để xem chi tiết"></div><div class="legend"><span><span class="sw" style="background:var(--brickt);border-color:var(--brick)"></span>Có việc khẩn, ưu tiên cao hoặc sự cố chưa có biên bản</span><span><span class="sw" style="background:var(--ambert);border-color:var(--amber)"></span>Có thiết bị quá hạn bảo trì</span><span><span class="sw" style="background:var(--panel)"></span>Bình thường</span></div></section>'
+  +'<div class="grid" style="align-content:start"><div class="kpis"><div class="kpi'+(hot.length?' hot':'')+'"><b>'+ot.length+'</b><span>Yêu cầu sửa chữa đang mở</span></div><div class="kpi'+(od.length?' hot':'')+'"><b>'+od.length+'</b><span>Thiết bị quá hạn bảo trì, '+soon.length+' đến hạn trong 7 ngày</span></div><div class="kpi"><b>'+ok+'%</b><span>Yêu cầu đóng đúng hạn, 30 ngày</span></div><div class="kpi"><b>'+(ppl?num(ppl):'—')+'</b><span>'+(ppl?'Người làm việc'+(seats?' trên '+num(seats)+' chỗ ngồi':''):'Chưa nhập số người từng phòng')+'</span></div><div class="kpi"><b>'+(chg>0?'+':'')+chg.toFixed(1).replace('.',',')+'%</b><span>Điện tháng này so với cùng kỳ (quy đổi theo ngày)</span></div><div class="kpi"><b>'+(can('sk','x')?inside+'</b><span>Khách đang trong trụ sở</span>':S.incidents.filter(i=>!i.report).length+'</b><span>Sự cố chưa có biên bản</span>')+'</div></div>'
+  +'<section class="panel"><h2>Cần xử lý</h2><ul class="list">'+(todo.some(x=>allowed(x.go))?todo.filter(x=>allowed(x.go)).sort((a,b)=>b.h-a.h).slice(0,6).map(x=>'<li tabindex="0" role="button" data-go="'+x.go+'" style="cursor:pointer">'+x.html+'</li>').join(''):'<li>Không có việc tồn.</li>')+'</ul></section>'
+  +'</div></div><section class="panel" style="margin-top:16px"><h2>Lịch hội trường, phòng họp hôm nay và ngày mai</h2>'+(bks.length?bks.map(b=>'<div class="day"><div class="tm">'+esc(b.start)+'<small>'+(b.date===today?'Hôm nay':'Ngày mai')+', đến '+esc(b.end)+'</small></div><div>'+esc(b.title)+'<br><small class="muted">'+esc(rName(b.room))+' · '+b.people+' người · '+esc(b.status)+'</small></div></div>').join(''):'<p class="muted">Không có lịch.</p>')+'</section>';
+}
+function drawBld(){
+  const el=$('#bld');if(!el)return;const W=el.clientWidth,H=el.clientHeight;if(!W||!H)return;
+  const narrow=W<520;const top=28,baseH=Math.min(84,H*.16),ground=H-baseH-22;const fh=(ground-top-22)/12;
+  const ax=W*0.04,aw=W*(narrow?0.5:0.46),bx=ax+aw+W*(narrow?0.07:0.08),bw=W*0.96-bx;
+  const fl=f=>{const x=f.b==='A'?ax:bx,w=f.b==='A'?aw:bw;if(f.lv<0){const i=-f.lv-1;return{x,y:ground+4+i*(baseH/2),w,h:baseH/2-4}}const y=ground-f.lv*fh;const roof=f.lv===12;return{x,y:roof?y+fh*0.45:y,w,h:roof?fh*0.55-3:fh-3}};
+  const fill={hot:'var(--brickt)',warn:'var(--ambert)',ok:'var(--panel)'},stroke={hot:'var(--brick)',warn:'var(--amber)',ok:'var(--rule)'};
+  let g='<rect x="0" y="'+(ground)+'" width="'+W+'" height="2" fill="var(--ink)"/>';
+  g+='<rect x="'+(ax+aw)+'" y="'+(ground-5*fh)+'" width="'+(bx-ax-aw)+'" height="'+(5*fh-3)+'" fill="var(--deep)"/>';
+  g+='<text x="'+((ax+aw+bx)/2)+'" y="'+(ground-5*fh-8)+'" text-anchor="middle" font-size="11" fill="var(--mute)">nối</text>';g+='<rect x="'+(ax+aw)+'" y="'+(ground+4)+'" width="'+(bx-ax-aw)+'" height="'+(baseH/2-4)+'" fill="var(--deep)"/>';
+  S.floors.forEach(f=>{const r=fl(f),st=floorStatus(f.id);const ppl=S.rooms.filter(x=>x.floor===f.id).reduce((a,x)=>a+x.people,0);const lab=f.lv<0?(f.s==='Hầm'?'Hầm':'Hầm '+f.s):f.s;
+    g+='<g class="floor" role="button" tabindex="0" data-f="'+f.id+'" aria-label="'+esc(f.n)+'" style="cursor:pointer"><rect x="'+r.x+'" y="'+r.y+'" width="'+r.w+'" height="'+r.h+'" rx="3" fill="'+fill[st]+'" stroke="'+stroke[st]+'" stroke-width="'+(st==='ok'?1:2)+'"/>'
+    +(r.h>=12?'<text x="'+(r.x+8)+'" y="'+(r.y+r.h/2+4)+'" font-size="'+(r.h<18?10:12)+'" font-weight="600" fill="var(--ink)">'+esc(lab)+'</text>':'')
+    +(!narrow&&ppl&&r.h>=14?'<text x="'+(r.x+r.w-8)+'" y="'+(r.y+r.h/2+4)+'" text-anchor="end" font-size="11" fill="var(--mute)">'+ppl+' người</text>':'')+'</g>'});
+  g+='<text x="'+ax+'" y="'+(ground-12*fh-6)+'" font-size="13" font-weight="700" fill="var(--ink)">Nhà 11 tầng</text><text x="'+bx+'" y="'+(ground-6*fh-6)+'" font-size="13" font-weight="700" fill="var(--ink)">Nhà 5 tầng</text>';
+  el.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" aria-hidden="false">'+g+'</svg>';
+  el.querySelectorAll('.floor').forEach(n=>{const f=()=>{if(!allowed('khong-gian'))return;ui.floor=n.dataset.f;ui.room=null;go('khong-gian')};n.onclick=f;n.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}}});
+}
+
+/* ---------- không gian ---------- */
+function vSpace(){
+  const f=floorOf(ui.floor)||S.floors[2];const rs=S.rooms.filter(r=>r.floor===f.id);const ot=openT();
+  const room=ui.room?roomOf(ui.room):null;
+  const tot=(k,l)=>l.reduce((a,r)=>a+r[k],0);
+  const tiles=rs.map(r=>{const al=ot.some(t=>t.room===r.code);return '<button type="button" class="room t-'+r.type+(al?' alert':'')+'" data-r="'+r.code+'" aria-pressed="'+(ui.room===r.code)+'" style="flex-basis:'+Math.max(120,Math.min(520,r.area*3.2))+'px"><b>'+esc(r.code)+'</b><span>'+esc(r.name)+'</span><span>'+(r.area?num(r.area)+' m²':'Chưa có diện tích')+(r.seats?' · '+r.people+'/'+r.seats+' người':'')+'</span></button>'}).join('');
+  let side='<p class="muted">Chọn một phòng trên sơ đồ để xem chi tiết, thiết bị và yêu cầu sửa chữa.</p>';
+  if(room){const as=S.assets.filter(a=>a.room===room.code);const ts=S.tickets.filter(t=>t.room===room.code).slice(0,5);
+    side='<h2>'+esc(room.code)+'</h2><dl><dt>Tên</dt><dd>'+esc(room.name)+'</dd><dt>Công năng</dt><dd>'+esc(TYPES[room.type])+'</dd><dt>Diện tích</dt><dd>'+(room.area?num(room.area)+' m²':'Bản vẽ không ghi')+'</dd><dt>Đơn vị</dt><dd>'+esc(room.unit||'Chưa ghi')+'</dd><dt>Mức an ninh</dt><dd>'+esc(room.sec)+'</dd></dl>'
+    +(canRoom(room)?'<form id="roomF" style="margin-top:12px"><label for="ru">Đơn vị sử dụng<input id="ru" value="'+esc(room.unit)+'"></label><div class="row"><label for="rs">Chỗ ngồi<input id="rs" type="number" min="0" value="'+room.seats+'"></label><label for="rp">Số người hiện có<input id="rp" type="number" min="0" value="'+room.people+'"></label></div><button class="btn ghost" type="submit">Lưu thông tin phòng</button></form>':'<p class="muted" style="margin-top:12px">Tài khoản này không được sửa thông tin phòng này.</p>')
+    +'<h3>Thiết bị ('+as.length+')</h3>'+(as.length?'<ul class="list">'+as.map(a=>'<li><div class="t">'+esc(a.name)+'<br><small>'+esc(a.code)+' · bảo trì kế tiếp '+fd(iso(due(a)))+'</small></div>'+(dueDays(a)<0?'<span class="chip c-w">Quá hạn</span>':'')+'</li>').join('')+'</ul>':'<p class="muted">Chưa gắn thiết bị.</p>')
+    +'<h3>Yêu cầu sửa chữa gần đây</h3>'+(ts.length?'<ul class="list">'+ts.map(t=>'<li><span class="chip '+PRIO[t.prio].c+'">'+PRIO[t.prio].n+'</span><div class="t">'+esc(t.desc)+'<br><small>'+fdt(t.created)+' · '+esc(t.status)+'</small></div></li>').join('')+'</ul>':'<p class="muted">Không có.</p>')
+    +(canReport(room)?'<button class="btn" type="button" id="report" style="margin-top:12px;width:100%">Báo hỏng phòng này</button>':'')}
+  const fsum=S.floors.map(x=>{const l=S.rooms.filter(r=>r.floor===x.id);return '<tr><td><a href="#khong-gian" data-f="'+x.id+'">'+esc(x.n)+'</a></td><td>'+esc(x.unit||'')+'</td><td class="r">'+l.length+'</td><td class="r">'+num(tot('area',l))+'</td><td class="r">'+tot('seats',l.filter(r=>r.type==='lv'))+'</td><td class="r">'+tot('people',l)+'</td></tr>'}).join('');
+  return '<div class="chips" role="group" aria-label="Chọn tầng">'+S.floors.map(x=>'<button type="button" data-f="'+x.id+'" aria-pressed="'+(x.id===f.id)+'">'+esc((x.b==='A'?'N11 ':'N5 ')+x.s)+'</button>').join('')+'</div>'
+  +'<div class="grid gside"><section><h2>'+esc(f.n)+': '+rs.length+' phòng, '+num(tot('area',rs))+' m², '+tot('people',rs)+' người</h2><div class="plan">'+tiles+'</div><p class="muted">Sơ đồ khối theo diện tích, chưa theo mặt bằng thật. Viền đỏ: phòng có yêu cầu sửa chữa đang mở.</p></section><aside class="panel side">'+side+'</aside></div>'
+  +'<section class="panel" style="margin-top:16px"><h2>Tổng hợp theo tầng</h2><div class="scroll"><table class="stack"><thead><tr><th>Khu, tầng</th><th>Đơn vị chính</th><th class="r">Phòng</th><th class="r">m²</th><th class="r">Chỗ ngồi</th><th class="r">Người</th></tr></thead><tbody>'+fsum+'</tbody><tfoot><tr><td><b>Toàn trụ sở</b></td><td></td><td class="r"><b>'+S.rooms.length+'</b></td><td class="r"><b>'+num(tot('area',S.rooms))+'</b></td><td class="r"><b>'+tot('seats',S.rooms.filter(r=>r.type==='lv'))+'</b></td><td class="r"><b>'+tot('people',S.rooms)+'</b></td></tr></tfoot></table></div></section>';
+}
+function bindSpace(){
+  document.querySelectorAll('[data-f]').forEach(b=>b.onclick=e=>{e.preventDefault();ui.floor=b.dataset.f;ui.room=null;render()});
+  document.querySelectorAll('.room').forEach(b=>b.onclick=()=>{ui.room=b.dataset.r;render()});
+  const f=$('#roomF');if(f)f.onsubmit=e=>{e.preventDefault();const r=roomOf(ui.room);const u=$('#ru').value.trim(),s=Math.max(0,+$('#rs').value||0),p=Math.max(0,+$('#rp').value||0);commit('Đã lưu phòng '+r.code,()=>{r.unit=u;r.seats=s;r.people=p})};
+  const rp=$('#report');if(rp)rp.onclick=()=>{ui.prefRoom=ui.room;go('sua-chua')};
+}
+
+/* ---------- thiết bị ---------- */
+function vAssets(){
+  const q=ui.q.toLowerCase();const list=S.assets.filter(a=>listOk(a.sys)&&(!ui.sys||a.sys===ui.sys)&&(!q||(a.name+' '+a.code+' '+a.room).toLowerCase().includes(q)));
+  return '<div class="grid gside"><section class="panel"><h2>'+S.assets.length+' thiết bị có mã, '+S.assets.filter(a=>a.state!=='Hoạt động').length+' đang hỏng hoặc dừng</h2><div class="bar"><label for="aq" style="flex:1 1 220px">Tìm theo tên, mã, phòng<input id="aq" type="search" value="'+esc(ui.q)+'"></label><label for="as" style="flex:1 1 200px">Hệ thống<select id="as"><option value="">Tất cả hệ thống</option>'+SYS.map(s=>'<option'+(s===ui.sys?' selected':'')+'>'+esc(s)+'</option>').join('')+'</select></label></div>'
+  +'<div class="scroll"><table class="stack"><thead><tr><th>Mã</th><th>Thiết bị</th><th>Hệ thống</th><th>Vị trí</th><th class="r">Năm</th><th>Tình trạng</th></tr></thead><tbody>'+list.map(a=>'<tr><td><b>'+esc(a.code)+'</b></td><td>'+esc(a.name)+'</td><td>'+esc(a.sys)+'</td><td>'+esc(rName(a.room))+'</td><td class="r">'+a.year+'</td><td><select data-st="'+esc(a.code)+'"'+(canAsset(a)?'':' disabled')+' aria-label="Tình trạng '+esc(a.code)+'" style="min-height:36px;padding:4px 8px;font-size:14px">'+['Hoạt động','Hỏng, chờ sửa','Dừng để bảo trì','Đã thanh lý'].map(s=>'<option'+(s===a.state?' selected':'')+'>'+s+'</option>').join('')+'</select></td></tr>').join('')+'</tbody></table></div>'+(list.length?'':'<p class="muted">Không tìm thấy thiết bị.</p>')+'</section>'
+  +(can('tb','s')&&!R().sys?'<aside class="panel side"><h2>Thêm thiết bị</h2><form id="aF"><label for="an">Tên thiết bị<input id="an" required></label><label for="asy">Hệ thống<select id="asy">'+SYS.map(s=>'<option>'+esc(s)+'</option>').join('')+'</select></label><label for="ar">Vị trí (mã phòng)<select id="ar">'+S.rooms.map(r=>'<option value="'+esc(r.code)+'">'+esc(r.code+' '+r.name)+'</option>').join('')+'</select></label><div class="row"><label for="ai">Chu kỳ bảo trì (ngày)<input id="ai" type="number" min="1" value="90"></label><label for="ay">Năm lắp<input id="ay" type="number" min="1990" max="2100" value="'+new Date().getFullYear()+'"></label></div><button class="btn" type="submit">Thêm và cấp mã</button></form><p class="muted">Khi triển khai thật, mỗi mã in thành tem QR dán lên thiết bị, quét để mở lý lịch (QT-01).</p></aside>':'<aside class="panel side"><h2>Quyền của tài khoản</h2><p class="muted">'+esc(scopeText())+'</p></aside>')+'</div>';
+}
+function bindAssets(){
+  const q=$('#aq');q.oninput=()=>{ui.q=q.value;const p=q.selectionStart;render();const n=$('#aq');n.focus();n.setSelectionRange(p,p)};
+  $('#as').onchange=e=>{ui.sys=e.target.value;render()};
+  document.querySelectorAll('[data-st]').forEach(s=>s.onchange=()=>{const a=S.assets.find(x=>x.code===s.dataset.st);commit('Đã đổi tình trạng '+a.code,()=>a.state=s.value)});
+  const aF=$('#aF');if(aF)aF.onsubmit=e=>{e.preventDefault();const sys=$('#asy').value;const pre={'Điện':'DIEN','Điều hòa, thông gió':'DH','Thang máy':'TM','Cấp thoát nước':'NUOC','PCCC':'PCCC','Phòng máy chủ':'MC','An ninh':'AN','Âm thanh, trình chiếu':'AT'}[sys];const n=S.assets.length+1;const code=pre+'-'+String(n).padStart(3,'0');commit('Đã thêm '+code,()=>S.assets.push({code,name:$('#an').value.trim(),sys,room:$('#ar').value,intv:Math.max(1,+$('#ai').value||90),last:T0,year:+$('#ay').value||new Date().getFullYear(),state:'Hoạt động'}))};
+}
+
+/* ---------- bảo trì ---------- */
+function vMaint(){
+  const list=S.assets.filter(a=>listOk(a.sys)&&a.state!=='Đã thanh lý'&&(!ui.sys||a.sys===ui.sys)).sort((a,b)=>due(a)-due(b));
+  const od=list.filter(a=>dueDays(a)<0).length,w=list.filter(a=>{const d=dueDays(a);return d>=0&&d<=7}).length,m=list.filter(a=>{const d=dueDays(a);return d>7&&d<=30}).length;
+  const chip=a=>{const d=dueDays(a);return d<0?'<span class="chip c-w">Quá '+(-d)+' ngày</span>':d<=7?'<span class="chip">Còn '+d+' ngày</span>':'<span class="chip c-ok">Còn '+d+' ngày</span>'};
+  return '<div class="grid gside"><section class="panel"><h2>'+od+' thiết bị quá hạn, '+w+' đến hạn trong 7 ngày, '+m+' trong 30 ngày</h2><div class="bar"><label for="ms" style="flex:1 1 220px">Hệ thống<select id="ms"><option value="">Tất cả hệ thống</option>'+SYS.map(s=>'<option'+(s===ui.sys?' selected':'')+'>'+esc(s)+'</option>').join('')+'</select></label></div>'
+  +'<div class="scroll"><table class="stack"><thead><tr><th>Thiết bị</th><th>Vị trí</th><th class="r">Chu kỳ</th><th class="r">Lần cuối</th><th class="r">Kế tiếp</th><th>Trạng thái</th><th></th></tr></thead><tbody>'+list.map(a=>'<tr><td><b>'+esc(a.name)+'</b><br><small class="muted">'+esc(a.code)+' · '+esc(a.sys)+'</small></td><td>'+esc(rName(a.room))+'</td><td class="r">'+a.intv+' ngày</td><td class="r">'+fd(iso(a.last))+'</td><td class="r">'+fd(iso(due(a)))+'</td><td>'+chip(a)+'</td><td>'+(can('bt','d')?'<button class="btn ghost sm" type="button" data-done="'+esc(a.code)+'">Đã bảo trì</button>':'')+'</td></tr>').join('')+'</tbody></table></div></section>'
+  +'<aside class="panel side"><h2>Nhật ký bảo trì</h2>'+(S.mlog.length?'<ul class="list">'+S.mlog.slice(-12).reverse().map(l=>'<li><div class="t">'+esc(l.name)+'<br><small>'+fdt(l.t)+(l.note?' · '+esc(l.note):'')+'</small></div></li>').join('')+'</ul>':'<p class="muted">Chưa ghi nhận lần bảo trì nào trong bản chạy thử. Bấm "Đã bảo trì" ở một dòng để ghi nhận; ngày kế tiếp tự tính lại theo chu kỳ.</p>')
+  +'<label for="mn" style="margin-top:12px">Ghi chú cho lần ghi nhận tiếp theo<input id="mn" placeholder="Ví dụ: thay lọc, đo cách điện đạt"></label><p class="muted">Lịch theo chu kỳ đề xuất ở mục 5 của bộ quy trình.</p></aside></div>';
+}
+function bindMaint(){
+  $('#ms').onchange=e=>{ui.sys=e.target.value;render()};
+  document.querySelectorAll('[data-done]').forEach(b=>b.onclick=()=>{const a=S.assets.find(x=>x.code===b.dataset.done);const note=$('#mn').value.trim();commit('Đã ghi nhận bảo trì '+a.name,()=>{a.last=T0;S.mlog.push({code:a.code,name:a.name,t:Date.now(),note})})});
+}
+
+/* ---------- sửa chữa ---------- */
+function vRepair(){
+  const f=ui.tf;const list=S.tickets.filter(tkOk).filter(t=>f==='Tất cả'||(f==='Đang mở'?t.status!=='Hoàn thành':t.status===f)).sort((a,b)=>{const o={k:0,c:1,t:2,kh:3};return (a.status==='Hoàn thành')-(b.status==='Hoàn thành')||o[a.prio]-o[b.prio]||a.created-b.created});
+  const ot=openT().filter(tkOk);const late=ot.filter(t=>sla(t).late).length;
+  const row=t=>{const s=sla(t);let slaTxt='';if(t.status!=='Hoàn thành'){if(PRIO[t.prio].arr!=null&&t.arrived==null)slaTxt='Có mặt: '+fmtLeft(s.arrLeft);else if(PRIO[t.prio].done!=null)slaTxt='Khắc phục: '+fmtLeft(s.doneLeft);else slaTxt='Đã có mặt '+(t.arrived?ft(t.arrived):'')}else slaTxt=slaOk(t)?'Đúng hạn':'Trễ hạn';
+    const acts=(t.status==='Hoàn thành'||!canAct(t))?'':(t.arrived==null?'<button class="btn ghost sm" type="button" data-arr="'+t.id+'">Đã có mặt</button>':'')+'<button class="btn ghost sm" type="button" data-wait="'+t.id+'">Chờ vật tư</button><button class="btn sm" type="button" data-fin="'+t.id+'">Hoàn thành</button>';
+    return '<li><span class="chip '+PRIO[t.prio].c+'">'+PRIO[t.prio].n+'</span><div class="t"><b>'+esc(t.desc)+'</b><br><small>'+esc(t.id)+' · '+esc(rName(t.room))+' · '+esc(t.sys)+' · báo lúc '+fdt(t.created)+(t.who?' · '+esc(t.who):'')+'</small><br><small><b style="color:'+(s.late||(t.status==='Hoàn thành'&&!slaOk(t))?'var(--brick)':'var(--ink)')+'">'+esc(t.status)+' · '+esc(slaTxt)+'</b></small><div class="bar" style="margin:8px 0 0">'+acts+'</div></div></li>'};
+  return '<div class="grid gside"><section class="panel"><h2>'+ot.length+' yêu cầu đang mở'+(late?', '+late+' đã quá hạn':'')+'</h2><div class="chips" role="group" aria-label="Lọc trạng thái">'+['Đang mở','Mới','Đang xử lý','Chờ vật tư','Hoàn thành','Tất cả'].map(x=>'<button type="button" data-tf="'+x+'" aria-pressed="'+(x===f)+'">'+x+'</button>').join('')+'</div><ul class="list">'+(list.length?list.map(row).join(''):'<li>Không có yêu cầu.</li>')+'</ul></section>'
+  +(can('sc','g')?'<aside class="panel side"><h2>Báo hỏng, yêu cầu sửa chữa</h2><form id="tF"><label for="tr">Phòng, khu vực<select id="tr">'+S.rooms.filter(unitOk).map(r=>'<option value="'+esc(r.code)+'"'+(r.code===ui.prefRoom?' selected':'')+'>'+esc(r.code+' '+r.name)+'</option>').join('')+'</select></label><label for="tsy">Hệ thống<select id="tsy">'+SYS.map(s=>'<option>'+esc(s)+'</option>').join('')+'<option>Khác</option></select></label><label for="td">Mô tả<textarea id="td" required placeholder="Hỏng gì, ở đâu, từ lúc nào"></textarea></label><label for="tp">Mức ưu tiên<select id="tp"><option value="t">Thường: có mặt trong ngày, xong trong 2 ngày</option><option value="c">Cao: có mặt 1 giờ, xong trong 4 giờ</option><option value="k">Khẩn cấp: có mặt trong 15 phút</option><option value="kh">Kế hoạch: theo lịch</option></select></label><button class="btn" type="submit">Gửi yêu cầu</button></form><p class="muted">Mức ưu tiên và thời hạn theo QT-04. Khẩn cấp đồng thời xử lý theo QT-09.</p></aside>':'<aside class="panel side"><h2>Quyền của tài khoản</h2><p class="muted">'+esc(scopeText())+'</p></aside>')+'</div>';
+}
+function bindRepair(){
+  document.querySelectorAll('[data-tf]').forEach(b=>b.onclick=()=>{ui.tf=b.dataset.tf;render()});
+  const T=id=>S.tickets.find(t=>t.id===id);
+  document.querySelectorAll('[data-arr]').forEach(b=>b.onclick=()=>commit('Đã ghi nhận có mặt',()=>{const t=T(b.dataset.arr);t.arrived=Date.now();t.status='Đang xử lý';t.who=t.who||'Tổ M&E'}));
+  document.querySelectorAll('[data-wait]').forEach(b=>b.onclick=()=>commit('Đã chuyển sang chờ vật tư',()=>{const t=T(b.dataset.wait);t.status='Chờ vật tư';if(t.arrived==null)t.arrived=Date.now()}));
+  document.querySelectorAll('[data-fin]').forEach(b=>b.onclick=()=>commit('Đã đóng yêu cầu',()=>{const t=T(b.dataset.fin);if(t.arrived==null)t.arrived=Date.now();t.done=Date.now();t.status='Hoàn thành'}));
+  const tF=$('#tF');if(tF)tF.onsubmit=e=>{e.preventDefault();const n=S.tickets.length+1;const id='YC-'+String(n).padStart(4,'0');commit('Đã gửi '+id,()=>{S.tickets.push({id,created:Date.now(),room:$('#tr').value,sys:$('#tsy').value,desc:$('#td').value.trim(),prio:$('#tp').value,status:'Mới',arrived:null,done:null,who:'',by:acct().id});ui.prefRoom='';ui.tf='Đang mở'})};
+}
+
+/* ---------- hội trường ---------- */
+const meetRooms=()=>S.rooms.filter(r=>r.type==='hop'||r.type==='ht');
+const overlap=(b,x)=>b.room===x.room&&b.date===x.date&&b.status!=='Từ chối'&&x.start<b.end&&b.start<x.end;
+function vBook(){
+  const list=S.bookings.filter(b=>diffDays(b.date)>=0).sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start));const pend=list.filter(b=>b.status==='Chờ duyệt').length;
+  let html='',last='';list.forEach(b=>{if(b.date!==last){html+='<p class="dh">'+dayName(b.date)+(diffDays(b.date)===0?' (hôm nay)':'')+'</p>';last=b.date}html+='<div class="day"><div class="tm">'+esc(b.start)+'<small>đến '+esc(b.end)+'</small></div><div><b>'+esc(b.title)+'</b><br><small class="muted">'+esc(rName(b.room))+' · '+esc(b.unit)+' · '+b.people+' người</small><div class="bar" style="margin:6px 0 0"><span class="chip'+(b.status==='Chờ duyệt'?' c-w':b.status==='Từ chối'?' c-c':' c-ok')+'">'+esc(b.status)+'</span>'+(b.status==='Chờ duyệt'&&can('ht','d')?'<button class="btn sm" type="button" data-ok="'+b.id+'">Duyệt</button><button class="btn ghost sm" type="button" data-no="'+b.id+'">Từ chối</button>':'')+'</div></div></div>'});
+  const tom=iso(T0+3*DAY);
+  return '<div class="grid gside"><section class="panel"><h2>Lịch 14 ngày tới: '+list.length+' lượt, '+pend+' chờ duyệt</h2>'+(html||'<p class="muted">Chưa có lịch.</p>')+'</section>'
+  +(can('ht','g')?'<aside class="panel side"><h2>Đăng ký sử dụng</h2><form id="bF"><label for="br">Phòng<select id="br">'+meetRooms().map(r=>'<option value="'+esc(r.code)+'">'+esc(r.code+' '+r.name+' (khoảng '+r.seats+' chỗ)')+'</option>').join('')+'</select></label><label for="bt">Nội dung<input id="bt" required placeholder="Tên cuộc họp, sự kiện"></label><label for="bu">Đơn vị đăng ký<input id="bu" required value="TCHC"></label><div class="row"><label for="bd">Ngày<input id="bd" type="date" required value="'+tom+'"></label><label for="bp">Số người<input id="bp" type="number" min="1" value="10"></label></div><div class="row"><label for="bs">Bắt đầu<input id="bs" type="time" required value="08:00"></label><label for="be">Kết thúc<input id="be" type="time" required value="10:00"></label></div><div id="bMsg" aria-live="polite"></div><button class="btn" type="submit">Gửi đăng ký</button></form><p class="muted">Đăng ký trước 3 ngày làm việc; sự kiện trên 200 người trước 7 ngày (QT-10). Trùng giờ cùng phòng sẽ bị chặn.</p></aside>':'<aside class="panel side"><h2>Quyền của tài khoản</h2><p class="muted">'+esc(scopeText())+'</p></aside>')+'</div>';
+}
+function bindBook(){
+  document.querySelectorAll('[data-ok]').forEach(b=>b.onclick=()=>commit('Đã duyệt lịch',()=>S.bookings.find(x=>x.id===b.dataset.ok).status='Đã duyệt'));
+  document.querySelectorAll('[data-no]').forEach(b=>b.onclick=()=>commit('Đã từ chối lịch',()=>S.bookings.find(x=>x.id===b.dataset.no).status='Từ chối'));
+  if(!$('#bF'))return;const val=()=>{const x={room:$('#br').value,date:$('#bd').value,start:$('#bs').value,end:$('#be').value,people:+$('#bp').value||0,status:'Chờ duyệt'};const r=roomOf(x.room);const msgs=[];let block=false;
+    if(!x.date||!x.start||!x.end)return{x,block:true,msgs:[]};
+    if(x.end<=x.start){msgs.push(['err','Giờ kết thúc phải sau giờ bắt đầu.']);block=true}
+    if(diffDays(x.date)<0){msgs.push(['err','Ngày đã qua.']);block=true}
+    const c=S.bookings.find(b=>overlap(b,x));if(c){msgs.push(['err','Trùng lịch: '+c.title+' ('+c.start+'–'+c.end+').']);block=true}
+    if(r&&x.people>r.seats){msgs.push(['err','Vượt sức chứa '+r.seats+' chỗ.']);block=true}
+    const need=x.people>200?7:3;if(!block&&workdaysUntil(x.date)<need)msgs.push(['warn','Đăng ký muộn so với quy định '+need+' ngày làm việc; cần Trưởng BQL đồng ý.']);
+    return{x,block,msgs}};
+  const show=()=>{const v=val();$('#bMsg').innerHTML=v.msgs.map(m=>'<p class="'+m[0]+'" style="margin:0 0 6px">'+esc(m[1])+'</p>').join('')};
+  ['br','bd','bs','be','bp'].forEach(i=>{$('#'+i).oninput=show;$('#'+i).onchange=show});show();
+  $('#bF').onsubmit=e=>{e.preventDefault();const v=val();if(v.block){show();return}const id='DK-'+String(S.bookings.length+1).padStart(3,'0');commit('Đã gửi đăng ký '+id,()=>S.bookings.push({...v.x,id,title:$('#bt').value.trim(),unit:$('#bu').value.trim()}))};
+}
+
+/* ---------- sự cố, an ninh ---------- */
+function vInc(){
+  const inc=[...S.incidents].sort((a,b)=>b.time-a.time);const vis=[...S.visitors].sort((a,b)=>(a.out?1:0)-(b.out?1:0)||b.in-a.in);const inside=vis.filter(v=>!v.out).length;const miss=inc.filter(i=>!i.report).length;
+  const A1=(can('su','x')||can('su','g'))?'<section class="panel"><h2>Sự cố: '+inc.length+' trong 30 ngày, '+miss+' chưa có biên bản</h2><ul class="list">'+inc.map(i=>'<li><div class="t"><b>'+esc(i.type)+'</b>, '+esc(i.loc)+'<br><small>'+fdt(i.time)+' · '+esc(i.id)+'</small><br>'+esc(i.desc)+'<br><small>Xử lý: '+esc(i.act)+'</small><div class="bar" style="margin:6px 0 0">'+(i.report?'<span class="chip c-ok">Đã có biên bản</span>':'<span class="chip '+(NOW>i.time+DAY?'c-k':'c-c')+'">Biên bản hạn '+fdt(i.time+DAY)+'</span>'+(can('su','d')?'<button class="btn sm" type="button" data-rep="'+i.id+'">Đã lập biên bản</button>':''))+'</div></div></li>').join('')+'</ul>'
+  +(can('su','g')?'<h3>Ghi nhận sự cố mới</h3><form id="iF"><div class="row"><label for="it">Loại sự cố<select id="it">'+ITYPES.map(t=>'<option>'+esc(t)+'</option>').join('')+'</select></label><label for="il">Vị trí<input id="il" required placeholder="Ví dụ: Nhà 11 tầng, tầng 4"></label></div><label for="ide">Diễn biến<textarea id="ide" required></textarea></label><label for="ia">Đã xử lý ban đầu<textarea id="ia" required></textarea></label><button class="btn" type="submit">Ghi nhận</button></form>':'')+'<p class="muted">Cháy, khói hoặc nguy hiểm tính mạng: báo động và gọi 114, 115 trước khi ghi nhận (QT-09).</p></section>':'';
+  const A2=can('sk','x')?'<section class="panel"><h2>Khách ra vào: '+inside+' người đang trong trụ sở</h2><ul class="list">'+vis.map(v=>'<li><div class="t"><b>'+esc(v.name)+'</b>, '+esc(v.org)+'<br><small>Gặp '+esc(v.meet)+' · thẻ '+esc(v.card)+' · vào '+ft(v.in)+(v.out?' · ra '+ft(v.out):'')+'</small></div>'+(v.out?'<span class="chip">Đã ra</span>':(can('sk','g')?'<button class="btn ghost sm" type="button" data-out="'+v.id+'">Ra về</button>':'<span class="chip">Trong trụ sở</span>'))+'</li>').join('')+'</ul>'
+  +(can('sk','g')?'<h3>Đăng ký khách vào</h3><form id="vF"><div class="row"><label for="vn">Họ tên khách<input id="vn" required></label><label for="vo">Cơ quan, đơn vị<input id="vo" required></label></div><div class="row"><label for="vm">Đến gặp<input id="vm" required placeholder="Phòng, đơn vị"></label><label for="vc">Số thẻ khách<input id="vc" required value="TK-'+p2(S.visitors.length+1)+'"></label></div><button class="btn" type="submit">Cấp thẻ khách</button></form>':'')+'<p class="muted">Sổ khách chứa dữ liệu cá nhân: chỉ người được giao mới xem; xóa theo thời hạn của quy chế (QT-05).</p></section>':'';
+  return '<div class="grid'+(A1&&A2?' g11':'')+'">'+A1+A2+'</div>';
+}
+function bindInc(){
+  document.querySelectorAll('[data-rep]').forEach(b=>b.onclick=()=>commit('Đã ghi nhận biên bản',()=>S.incidents.find(i=>i.id===b.dataset.rep).report=true));
+  document.querySelectorAll('[data-out]').forEach(b=>b.onclick=()=>commit('Đã ghi nhận khách ra về',()=>S.visitors.find(v=>v.id===b.dataset.out).out=Date.now()));
+  const iF=$('#iF');if(iF)iF.onsubmit=e=>{e.preventDefault();const id='SC-'+String(S.incidents.length+1).padStart(3,'0');commit('Đã ghi nhận '+id,()=>S.incidents.push({id,time:Date.now(),type:$('#it').value,loc:$('#il').value.trim(),desc:$('#ide').value.trim(),act:$('#ia').value.trim(),report:false}))};
+  const vF=$('#vF');if(vF)vF.onsubmit=e=>{e.preventDefault();const id='K-'+String(S.visitors.length+1).padStart(3,'0');commit('Đã cấp thẻ khách',()=>S.visitors.push({id,in:Date.now(),out:null,name:$('#vn').value.trim(),org:$('#vo').value.trim(),meet:$('#vm').value.trim(),card:$('#vc').value.trim()}))};
+}
+
+/* ---------- năng lượng ---------- */
+let roCh=null;
+function vEnergy(){
+  const e=S.energy,n=e.length;const last12=e.slice(n-12),prev12=e.slice(n-24,n-12);const day=new Date().getDate();
+  const sumL=last12.reduce((a,x,i)=>a+(i===11?monthTotal(x)*30/day:monthTotal(x)),0),sumP=prev12.reduce((a,x)=>a+monthTotal(x),0);const chg=(sumL/sumP-1)*100;
+  const area=S.rooms.reduce((a,r)=>a+r.area,0);
+  const curM=e[n-1];
+  return '<section class="panel"><h2>Điện 12 tháng qua '+(chg<0?'giảm ':'tăng ')+Math.abs(chg).toFixed(1).replace('.',',')+'% so với cùng kỳ, mục tiêu giảm 3–5%</h2><div class="chart" id="ech" role="img" aria-label="Điện năng tiêu thụ hằng tháng, 12 tháng qua so với cùng kỳ năm trước"></div><div class="legend"><span><span class="sw" style="background:var(--brick);border-color:var(--brick)"></span>12 tháng qua</span><span><span class="sw" style="background:var(--mute);border-color:var(--mute)"></span>Cùng kỳ năm trước</span><span>Tháng hiện tại quy đổi đủ tháng theo số ngày đã qua.</span></div></section>'
+  +'<div class="grid g11" style="margin-top:16px"><section class="panel"><h2>Theo đồng hồ, tháng '+curM.ym.slice(5)+'/'+curM.ym.slice(0,4)+'</h2><form id="eF"><div class="scroll"><table><thead><tr><th>Đồng hồ</th><th class="r">kWh đến nay</th><th class="r">Cùng kỳ, cùng số ngày</th></tr></thead><tbody>'+S.meters.map((m,i)=>'<tr><td>'+esc(m)+'</td><td class="r"><input id="em'+i+'"'+(can('nl','g')?'':' disabled')+' type="number" min="0" value="'+curM.v[i]+'" aria-label="'+esc(m)+'" style="max-width:9em;text-align:right"></td><td class="r">'+num(e[n-13].v[i]*new Date().getDate()/30)+'</td></tr>').join('')+'</tbody></table></div>'+(can('nl','g')?'<button class="btn" type="submit">Cập nhật chỉ số tháng</button>':'<p class="muted">Tài khoản này chỉ được xem.</p>')+'</form></section>'
+  +'<section class="panel"><h2>Cường độ sử dụng: '+(sumL/area).toFixed(0)+' kWh/m² mỗi năm</h2><div class="scroll"><table><thead><tr><th>Tháng</th><th class="r">kWh</th><th class="r">Cùng kỳ</th><th class="r">Thay đổi</th></tr></thead><tbody>'+last12.map((x,i)=>{const a=i===11?monthTotal(x)*30/day:monthTotal(x),b=monthTotal(prev12[i]);const c=(a/b-1)*100;return '<tr><td>'+x.ym.slice(5)+'/'+x.ym.slice(0,4)+(i===11?' (quy đổi)':'')+'</td><td class="r">'+num(a)+'</td><td class="r">'+num(b)+'</td><td class="r" style="color:'+(c<0?'var(--ok)':'var(--brick)')+'">'+(c>0?'+':'')+c.toFixed(1).replace('.',',')+'%</td></tr>'}).reverse().join('')+'</tbody></table></div><p class="muted">Diện tích tính từ danh mục phòng: '+num(area)+' m².</p></section></div>';
+}
+function drawEnergy(){
+  const el=$('#ech');if(!el)return;const W=el.clientWidth,H=el.clientHeight;if(!W)return;const e=S.energy,n=e.length,day=new Date().getDate();
+  const A=e.slice(n-12).map((x,i)=>i===11?monthTotal(x)*30/day:monthTotal(x)),B=e.slice(n-24,n-12).map(monthTotal);const lab=e.slice(n-12).map(x=>x.ym.slice(5));
+  const mx=Math.ceil(Math.max(...A,...B)/20000)*20000,mn=Math.floor(Math.min(...A,...B)*0.9/20000)*20000;const L=56,R=W<520?16:64,T=16,Bm=30;const X=i=>L+i*(W-L-R)/11,Y=v=>T+(1-(v-mn)/(mx-mn))*(H-T-Bm);
+  let g='';for(let v=mn;v<=mx;v+=20000)g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="var(--rule)"/><text x="'+(L-8)+'" y="'+(Y(v)+4)+'" text-anchor="end" font-size="12" fill="var(--mute)">'+Math.round(v/1000)+'k</text>';
+  lab.forEach((l,i)=>{if(W<520&&i%2)return;g+='<text x="'+X(i)+'" y="'+(H-8)+'" text-anchor="middle" font-size="12" fill="var(--mute)">'+'T'+Number(l)+'</text>'});
+  const path=a=>a.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join('');
+  g+='<path d="'+path(B)+'" fill="none" stroke="var(--mute)" stroke-width="1.5" stroke-dasharray="4 4"/><path d="'+path(A)+'" fill="none" stroke="var(--brick)" stroke-width="3"/>';
+  A.forEach((v,i)=>g+='<circle cx="'+X(i)+'" cy="'+Y(v)+'" r="'+(i===11?5:3)+'" fill="'+(i===11?'var(--panel)':'var(--brick)')+'" stroke="var(--brick)" stroke-width="2"/>');
+  if(W>=520)g+='<text x="'+(X(11)+10)+'" y="'+(Y(A[11])+4)+'" font-size="12" font-weight="600" fill="var(--ink)" style="paint-order:stroke;stroke:var(--panel);stroke-width:4px">'+Math.round(A[11]/1000)+'k kWh</text>';
+  el.innerHTML='<svg viewBox="0 0 '+W+' '+H+'">'+g+'</svg>';
+}
+function bindEnergy(){$('#eF').onsubmit=e=>{e.preventDefault();commit('Đã cập nhật chỉ số điện',()=>{const c=S.energy[S.energy.length-1];S.meters.forEach((m,i)=>c.v[i]=Math.max(0,+$('#em'+i).value||0))})}}
+
+/* ---------- tài khoản, nhật ký ---------- */
+function vAcct(){
+  const q=can('tk','q');
+  const rows=S.accounts.map(a=>'<tr><td><b>'+esc(a.name)+'</b><br><small class="muted">'+esc(a.unit)+'</small></td><td>'+esc(ROLES[a.role].n)+'</td><td>'+esc(scopeOf(a.role))+'</td><td>'+(a.mfa?'<span class="chip c-ok">Đã bật</span>':MFA_REQ.includes(a.role)?'<span class="chip c-c">Bắt buộc, chưa bật</span>':'<span class="chip">Chưa bật</span>')+'</td><td class="r">'+(a.exp?fd(a.exp):'—')+'</td><td>'+(a.status==='Khóa'?'<span class="chip c-c">Khóa</span>':'<span class="chip c-ok">Hoạt động</span>')+'</td><td>'+(q&&a.id!==acct().id?'<button class="btn ghost sm" type="button" data-lock="'+esc(a.id)+'">'+(a.status==='Khóa'?'Mở khóa':'Khóa')+'</button>':'')+'</td></tr>').join('');
+  const miss=S.accounts.filter(a=>MFA_REQ.includes(a.role)&&!a.mfa).length;
+  const log=AUD.slice(-60).reverse().map(l=>'<li><div class="t">'+esc(l.m)+'<br><small>'+fdt(l.t)+' · '+esc(acctName(l.a))+'</small></div></li>').join('');
+  return '<div class="grid'+(q?' gside':'')+'">'+(q?'<section class="panel"><h2>'+S.accounts.length+' tài khoản, '+S.accounts.filter(a=>a.status==='Khóa').length+' đang khóa'+(miss?', '+miss+' chưa bật xác thực hai lớp bắt buộc':'')+'</h2><div class="scroll"><table class="stack"><thead><tr><th>Người dùng</th><th>Vai trò</th><th>Phạm vi</th><th>Xác thực hai lớp</th><th class="r">Hết hạn</th><th>Trạng thái</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div><p class="muted">Tài khoản mẫu, tên tự đặt. Bản dùng thật chỉ tạo, khóa tài khoản theo phiếu đề nghị đã duyệt; không ai tự khóa hoặc tự cấp quyền cho tài khoản đang dùng.</p></section>':'')
+  +'<aside class="panel'+(q?' side':'')+'"><h2>Nhật ký thao tác</h2><ul class="list">'+(log||'<li>Chưa có thao tác.</li>')+'</ul><p class="muted">Nhật ký chỉ ghi thêm: Hoàn tác hay Khôi phục dữ liệu mẫu đều không xóa được dòng nhật ký.</p></aside></div>';
+}
+function bindAcct(){document.querySelectorAll('[data-lock]').forEach(b=>b.onclick=()=>{const a=S.accounts.find(x=>x.id===b.dataset.lock);const to=a.status==='Khóa'?'Hoạt động':'Khóa';commit((to==='Khóa'?'Khóa tài khoản ':'Mở khóa tài khoản ')+a.name,()=>a.status=to)})}
+function acctBar(){const s=$('#acctSel');s.innerHTML=S.accounts.map(a=>'<option value="'+esc(a.id)+'"'+(a.id===acct().id?' selected':'')+(a.status==='Khóa'?' disabled':'')+'>'+esc(a.name+' – '+ROLES[a.role].n+(a.status==='Khóa'?' (đã khóa)':''))+'</option>').join('');$('#copyData').hidden=!R().exp;$('#reset').hidden=acct().role!=='qtht'}
+const seenSk={};
+/* ---------- render ---------- */
+function render(){
+  acctBar();nav();const c=cur();const V={'tong-quan':vOverview,'khong-gian':vSpace,'thiet-bi':vAssets,'bao-tri':vMaint,'sua-chua':vRepair,'hoi-truong':vBook,'su-co':vInc,'nang-luong':vEnergy,'tai-khoan':vAcct};
+  $('#view').innerHTML=V[c]();
+  if(roBld){roBld.disconnect();roBld=null}if(roCh){roCh.disconnect();roCh=null}
+  if(c==='tong-quan'){drawBld();roBld=new ResizeObserver(drawBld);roBld.observe($('#bld'));document.querySelectorAll('[data-go]').forEach(li=>{li.onclick=()=>go(li.dataset.go);li.onkeydown=e=>{if(e.key==='Enter')go(li.dataset.go)}})}
+  if(c==='khong-gian')bindSpace();if(c==='thiet-bi')bindAssets();if(c==='bao-tri')bindMaint();if(c==='sua-chua')bindRepair();if(c==='hoi-truong')bindBook();if(c==='su-co'){bindInc();if(can('sk','x')&&!seenSk[acct().id]){seenSk[acct().id]=1;logAud('Xem sổ khách')}}if(c==='tai-khoan')bindAcct();
+  if(c==='nang-luong'){drawEnergy();roCh=new ResizeObserver(drawEnergy);roCh.observe($('#ech'));bindEnergy()}
+}
+$('#acctSel').onchange=e=>{CUR=e.target.value;try{localStorage.setItem(UKEY,CUR)}catch(x){}logAud('Đăng nhập (mô phỏng)');render();toast('Đang dùng tài khoản '+acct().name+', vai trò '+R().n)};
+$('#reset').onclick=()=>commit('Đã khôi phục dữ liệu mẫu',()=>{S=seed()});
+$('#copyData').onclick=()=>{logAud('Xuất dữ liệu (JSON)');try{navigator.clipboard.writeText(JSON.stringify(S,null,1)).then(()=>toast('Đã sao chép dữ liệu'),()=>toast('Trình duyệt không cho sao chép'))}catch(e){toast('Trình duyệt không cho sao chép')}};
+render();
+}
+</script>
+</body>
+</html>
